@@ -1,7 +1,8 @@
 
+
 streamlit
 streamlit-geolocation
 geopy
-pandas
+
 
 
