@@ -4,7 +4,7 @@ from streamlit_geolocation import streamlit_geolocation
 from geopy.geocoders import Nominatim
 
 # ==========================================
-# OUR STAYCATION
+# OUR STAYCATION - COMPLETE APPLICATION
 # ==========================================
 
 st.set_page_config(
@@ -14,7 +14,7 @@ st.set_page_config(
 )
 
 # ==========================================
-# LANGUAGE SETTINGS
+# LANGUAGE DATABASE
 # ==========================================
 
 LANG = {
@@ -28,27 +28,25 @@ LANG = {
         "food": "Famous Food",
         "places": "Famous Places",
         "rooms": "Explore Rooms",
-        "description": "Explore famous food, tourist attractions and comfortable homestays.",
-        "select": "Select",
+        "description": "Discover famous food, tourist places and comfortable homestays.",
         "details": "View Details",
         "price": "Price",
         "back": "⬅ Back to Home",
         "selected": "Your Selections",
         "food_selected": "Selected Food",
         "room_selected": "Selected Room",
-        "permission": "Please allow location access in your browser.",
-        "location_error": "Location could not be detected. Please select your city.",
+        "permission": "Allow location permission in your browser.",
+        "location_error": "Location not detected. Please select your city manually.",
         "location_found": "Your detected location",
-        "not_available": "This city is not in our current database.",
-        "footer": "Discover. Explore. Stay.",
+        "not_available": "Sorry, this city is not currently available.",
         "room_info": "Room Details",
         "food_info": "Food Details",
         "place_info": "Place Details",
-        "confirm": "Confirm Selection",
+        "confirm": "Select This",
         "success": "Your selection has been saved!",
-        "choose_food": "Choose this Food",
-        "choose_room": "Choose this Room",
-        "select_city": "Selected City"
+        "select_city": "Choose City",
+        "no_selection": "No selection yet",
+        "footer": "Discover. Explore. Stay."
     },
     "Kannada": {
         "welcome": "Our Staycation ಗೆ ಸ್ವಾಗತ!",
@@ -61,7 +59,6 @@ LANG = {
         "places": "ಪ್ರಸಿದ್ಧ ಸ್ಥಳಗಳು",
         "rooms": "ಕೊಠಡಿಗಳನ್ನು ವೀಕ್ಷಿಸಿ",
         "description": "ಪ್ರಸಿದ್ಧ ಆಹಾರಗಳು, ಪ್ರವಾಸಿ ತಾಣಗಳು ಮತ್ತು ವಸತಿ ಸೌಲಭ್ಯಗಳನ್ನು ಅನ್ವೇಷಿಸಿ.",
-        "select": "ಆಯ್ಕೆಮಾಡಿ",
         "details": "ವಿವರಗಳನ್ನು ವೀಕ್ಷಿಸಿ",
         "price": "ಬೆಲೆ",
         "back": "⬅ ಮುಖಪುಟಕ್ಕೆ ಹಿಂತಿರುಗಿ",
@@ -71,33 +68,33 @@ LANG = {
         "permission": "ದಯವಿಟ್ಟು ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಸ್ಥಳ ಅನುಮತಿಯನ್ನು ನೀಡಿ.",
         "location_error": "ಸ್ಥಳ ಪತ್ತೆಯಾಗಿಲ್ಲ. ದಯವಿಟ್ಟು ನಗರವನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
         "location_found": "ನಿಮ್ಮ ಪತ್ತೆಯಾದ ಸ್ಥಳ",
-        "not_available": "ಈ ನಗರವು ಪ್ರಸ್ತುತ ಡೇಟಾಬೇಸ್‌ನಲ್ಲಿ ಲಭ್ಯವಿಲ್ಲ.",
-        "footer": "ಅನ್ವೇಷಿಸಿ. ಸುತ್ತಾಡಿ. ತಂಗಿರಿ.",
+        "not_available": "ಈ ನಗರವು ಲಭ್ಯವಿಲ್ಲ.",
         "room_info": "ಕೊಠಡಿಯ ವಿವರಗಳು",
         "food_info": "ಆಹಾರದ ವಿವರಗಳು",
         "place_info": "ಸ್ಥಳದ ವಿವರಗಳು",
-        "confirm": "ಆಯ್ಕೆಯನ್ನು ಖಚಿತಪಡಿಸಿ",
+        "confirm": "ಇದನ್ನು ಆಯ್ಕೆಮಾಡಿ",
         "success": "ನಿಮ್ಮ ಆಯ್ಕೆಯನ್ನು ಉಳಿಸಲಾಗಿದೆ!",
-        "choose_food": "ಈ ಆಹಾರವನ್ನು ಆಯ್ಕೆಮಾಡಿ",
-        "choose_room": "ಈ ಕೊಠಡಿಯನ್ನು ಆಯ್ಕೆಮಾಡಿ",
-        "select_city": "ಆಯ್ಕೆ ಮಾಡಿದ ನಗರ"
+        "select_city": "ನಗರವನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+        "no_selection": "ಇನ್ನೂ ಯಾವುದೇ ಆಯ್ಕೆ ಇಲ್ಲ",
+        "footer": "ಅನ್ವೇಷಿಸಿ. ಸುತ್ತಾಡಿ. ತಂಗಿರಿ."
     }
 }
 
 # ==========================================
-# DATABASE HELPERS
+# DATA HELPERS
 # ==========================================
 
-def food(name, kn, description, photo, price="See local menu"):
+def make_food(name, kn, description, photo):
     return {
         "name": name,
         "kn": kn,
         "description": description,
-        "price": price,
-        "image": "https://loremflickr.com/900/600/" + photo
+        "image": "https://loremflickr.com/900/600/" + photo,
+        "price": "See local menu"
     }
 
-def place(name, kn, description, photo):
+
+def make_place(name, kn, description, photo):
     return {
         "name": name,
         "kn": kn,
@@ -105,126 +102,125 @@ def place(name, kn, description, photo):
         "image": "https://loremflickr.com/900/600/" + photo
     }
 
+
 # ==========================================
-# SIX CITY DATABASE
+# CITY DATABASE
 # ==========================================
 
 DATA = {
+    "Bengaluru": {
+        "food": [
+            make_food("Masala Dosa", "ಮಸಾಲೆ ದೋಸೆ", "Crispy dosa with potato masala.", "masala,dosa"),
+            make_food("Idli Vada", "ಇಡ್ಲಿ ವಡೆ", "Soft idli with crispy vada.", "idli,vada"),
+            make_food("Donne Biryani", "ದೊನ್ನೆ ಬಿರಿಯಾನಿ", "Famous Bengaluru biryani.", "biryani"),
+            make_food("Chow Chow Bath", "ಚೌ ಚೌ ಬಾತ್", "Popular Karnataka breakfast.", "south,indian,breakfast"),
+            make_food("Benne Dosa", "ಬೆಣ್ಣೆ ದೋಸೆ", "Butter dosa with chutney.", "butter,dosa"),
+            make_food("Filter Coffee", "ಫಿಲ್ಟರ್ ಕಾಫಿ", "Traditional South Indian coffee.", "filter,coffee")
+        ],
+        "places": [
+            make_place("Lalbagh Garden", "ಲಾಲ್‌ಬಾಗ್ ಉದ್ಯಾನ", "Beautiful botanical garden.", "lalbagh,bangalore"),
+            make_place("Cubbon Park", "ಕಬ್ಬನ್ ಪಾರ್ಕ್", "Green park in the city.", "cubbon,park"),
+            make_place("Bangalore Palace", "ಬೆಂಗಳೂರು ಅರಮನೆ", "Historic royal palace.", "bangalore,palace"),
+            make_place("ISKCON Temple", "ಇಸ್ಕಾನ್ ದೇವಸ್ಥಾನ", "Famous Krishna temple.", "iskcon,temple"),
+            make_place("Vidhana Soudha", "ವಿಧಾನಸೌಧ", "Iconic government building.", "vidhana,soudha"),
+            make_place("Visvesvaraya Museum", "ವಿಶ್ವೇಶ್ವರಯ್ಯ ವಸ್ತುಸಂಗ್ರಹಾಲಯ", "Science and technology museum.", "science,museum")
+        ]
+    },
 
-"Bengaluru": {
-"food": [
-food("Masala Dosa", "ಮಸಾಲೆ ದೋಸೆ", "Crispy dosa with potato masala.", "masala,dosa"),
-food("Idli Vada", "ಇಡ್ಲಿ ವಡೆ", "Soft idli served with crispy vada.", "idli,vada"),
-food("Donne Biryani", "ದೊನ್ನೆ ಬಿರಿಯಾನಿ", "Popular Bengaluru-style biryani.", "biryani"),
-food("Chow Chow Bath", "ಚೌ ಚೌ ಬಾತ್", "A combination of khara bath and kesari bath.", "south,indian,breakfast"),
-food("Benne Masala Dosa", "ಬೆಣ್ಣೆ ಮಸಾಲೆ ದೋಸೆ", "Dosa prepared with butter.", "butter,dosa"),
-food("Filter Coffee", "ಫಿಲ್ಟರ್ ಕಾಫಿ", "Traditional South Indian coffee.", "filter,coffee")
-],
-"places": [
-place("Lalbagh Garden", "ಲಾಲ್‌ಬಾಗ್ ಉದ್ಯಾನ", "Famous botanical garden.", "lalbagh,bangalore"),
-place("Cubbon Park", "ಕಬ್ಬನ್ ಪಾರ್ಕ್", "Beautiful green park.", "cubbon,park,bangalore"),
-place("Bangalore Palace", "ಬೆಂಗಳೂರು ಅರಮನೆ", "Historic royal palace.", "bangalore,palace"),
-place("ISKCON Temple", "ಇಸ್ಕಾನ್ ದೇವಸ್ಥಾನ", "Popular Krishna temple.", "iskcon,bangalore"),
-place("Vidhana Soudha", "ವಿಧಾನಸೌಧ", "Iconic government building.", "vidhana,soudha"),
-place("Visvesvaraya Museum", "ವಿಶ್ವೇಶ್ವರಯ್ಯ ವಸ್ತುಸಂಗ್ರಹಾಲಯ", "Science and technology museum.", "science,museum,bangalore")
-]
-},
+    "Mysuru": {
+        "food": [
+            make_food("Mysore Pak", "ಮೈಸೂರು ಪಾಕ್", "Famous traditional sweet.", "mysore,pak"),
+            make_food("Mysore Masala Dosa", "ಮೈಸೂರು ಮಸಾಲೆ ದೋಸೆ", "Popular Mysuru dosa.", "masala,dosa"),
+            make_food("Mysore Bonda", "ಮೈಸೂರು ಬೋಂಡಾ", "Crispy traditional snack.", "mysore,bonda"),
+            make_food("Bisibele Bath", "ಬಿಸಿಬೇಳೆ ಬಾತ್", "Rice and lentil dish.", "bisibele,bath"),
+            make_food("Ragi Mudde", "ರಾಗಿ ಮುದ್ದೆ", "Traditional millet food.", "ragi,mudde"),
+            make_food("Chiroti", "ಚಿರೋಟಿ", "Traditional layered sweet.", "chiroti,sweet")
+        ],
+        "places": [
+            make_place("Mysore Palace", "ಮೈಸೂರು ಅರಮನೆ", "Famous royal palace.", "mysore,palace"),
+            make_place("Chamundi Hills", "ಚಾಮುಂಡಿ ಬೆಟ್ಟ", "Hilltop temple and views.", "chamundi,hills"),
+            make_place("Mysore Zoo", "ಮೈಸೂರು ಮೃಗಾಲಯ", "Popular zoological garden.", "mysore,zoo"),
+            make_place("Brindavan Gardens", "ಬೃಂದಾವನ ಉದ್ಯಾನ", "Beautiful gardens and fountains.", "brindavan,gardens"),
+            make_place("St Philomena Church", "ಸೇಂಟ್ ಫಿಲೋಮಿನಾ ಚರ್ಚ್", "Historic church.", "philomena,church"),
+            make_place("Sand Sculpture Museum", "ಮರಳು ಶಿಲ್ಪ ವಸ್ತುಸಂಗ್ರಹಾಲಯ", "Creative sand sculptures.", "sand,sculpture,museum")
+        ]
+    },
 
-"Mysuru": {
-"food": [
-food("Mysore Pak", "ಮೈಸೂರು ಪಾಕ್", "Famous traditional Mysuru sweet.", "mysore,pak"),
-food("Mysore Masala Dosa", "ಮೈಸೂರು ಮಸಾಲೆ ದೋಸೆ", "Popular Mysuru-style dosa.", "masala,dosa"),
-food("Mysore Bonda", "ಮೈಸೂರು ಬೋಂಡಾ", "Popular crispy snack.", "mysore,bonda"),
-food("Bisibele Bath", "ಬಿಸಿಬೇಳೆ ಬಾತ್", "Rice and lentil Karnataka dish.", "bisibele,bath"),
-food("Ragi Mudde", "ರಾಗಿ ಮುದ್ದೆ", "Traditional finger millet food.", "ragi,mudde"),
-food("Chiroti", "ಚಿರೋಟಿ", "Traditional layered sweet.", "chiroti,sweet")
-],
-"places": [
-place("Mysore Palace", "ಮೈಸೂರು ಅರಮನೆ", "Famous royal palace.", "mysore,palace"),
-place("Chamundi Hills", "ಚಾಮುಂಡಿ ಬೆಟ್ಟ", "Hilltop temple and scenic views.", "chamundi,hills"),
-place("Mysore Zoo", "ಮೈಸೂರು ಮೃಗಾಲಯ", "Popular zoological garden.", "mysore,zoo"),
-place("Brindavan Gardens", "ಬೃಂದಾವನ ಉದ್ಯಾನ", "Beautiful gardens and fountains.", "brindavan,gardens"),
-place("St. Philomena's Church", "ಸೇಂಟ್ ಫಿಲೋಮಿನಾ ಚರ್ಚ್", "Historic church with beautiful architecture.", "philomena,church"),
-place("Sand Sculpture Museum", "ಮರಳು ಶಿಲ್ಪ ವಸ್ತುಸಂಗ್ರಹಾಲಯ", "Creative sand sculpture displays.", "sand,sculpture,museum")
-]
-},
+    "Madikeri": {
+        "food": [
+            make_food("Coorg Pandi Curry", "ಕೊಡಗಿನ ಪಾಂಡಿ ಕರಿ", "Traditional Kodava curry.", "coorg,pandi,curry"),
+            make_food("Kadambuttu", "ಕಡಂಬುಟ್ಟು", "Steamed rice dumplings.", "kadambuttu"),
+            make_food("Akki Rotti", "ಅಕ್ಕಿ ರೊಟ್ಟಿ", "Traditional rice flatbread.", "akki,rotti"),
+            make_food("Noolputtu", "ನೂಲ್ಪುಟ್ಟು", "Traditional rice noodles.", "rice,noodles"),
+            make_food("Bamboo Shoot Curry", "ಬಿದಿರಿನ ಮೊಳಕೆ ಸಾರು", "Regional bamboo shoot curry.", "bamboo,shoot,curry"),
+            make_food("Coorg Coffee", "ಕೊಡಗಿನ ಕಾಫಿ", "Famous local coffee.", "coorg,coffee")
+        ],
+        "places": [
+            make_place("Abbey Falls", "ಅಬ್ಬೆ ಜಲಪಾತ", "Beautiful waterfall.", "abbey,falls,coorg"),
+            make_place("Raja's Seat", "ರಾಜಾಸೀಟ್", "Scenic sunset viewpoint.", "rajas,seat,coorg"),
+            make_place("Madikeri Fort", "ಮಡಿಕೇರಿ ಕೋಟೆ", "Historic fort.", "madikeri,fort"),
+            make_place("Omkareshwara Temple", "ಓಂಕಾರೇಶ್ವರ ದೇವಸ್ಥಾನ", "Historic temple.", "omkareshwara,temple"),
+            make_place("Mandalpatti", "ಮಂಡಲ್‌ಪಟ್ಟಿ", "Beautiful hilltop viewpoint.", "mandalpatti,coorg"),
+            make_place("Dubare", "ದುಬಾರೆ", "Nature destination.", "dubare,coorg")
+        ]
+    },
 
-"Madikeri": {
-"food": [
-food("Coorg Pandi Curry", "ಕೊಡಗಿನ ಪಾಂಡಿ ಕರಿ", "Traditional Kodava pork curry.", "coorg,pandi,curry"),
-food("Kadambuttu", "ಕಡಂಬುಟ್ಟು", "Traditional steamed rice dumplings.", "kadambuttu"),
-food("Akki Rotti", "ಅಕ್ಕಿ ರೊಟ್ಟಿ", "Rice-based traditional flatbread.", "akki,rotti"),
-food("Noolputtu", "ನೂಲ್ಪುಟ್ಟು", "Traditional rice noodle dish.", "rice,noodles"),
-food("Bamboo Shoot Curry", "ಬಿದಿರಿನ ಮೊಳಕೆ ಸಾರು", "Regional bamboo shoot curry.", "bamboo,shoot,curry"),
-food("Coorg Coffee", "ಕೊಡಗಿನ ಕಾಫಿ", "Famous locally grown coffee.", "coorg,coffee")
-],
-"places": [
-place("Abbey Falls", "ಅಬ್ಬೆ ಜಲಪಾತ", "Beautiful waterfall surrounded by greenery.", "abbey,falls,coorg"),
-place("Raja's Seat", "ರಾಜಾಸೀಟ್", "Scenic sunset viewpoint.", "rajas,seat,coorg"),
-place("Madikeri Fort", "ಮಡಿಕೇರಿ ಕೋಟೆ", "Historic fort in Madikeri.", "madikeri,fort"),
-place("Omkareshwara Temple", "ಓಂಕಾರೇಶ್ವರ ದೇವಸ್ಥಾನ", "Historic temple with unique architecture.", "omkareshwara,temple"),
-place("Mandalpatti", "ಮಂಡಲ್‌ಪಟ್ಟಿ", "Hilltop viewpoint with beautiful scenery.", "mandalpatti,coorg"),
-place("Dubare", "ದುಬಾರೆ", "Nature and river-side destination.", "dubare,coorg")
-]
-},
+    "Ramanagara": {
+        "food": [
+            make_food("Bidadi Thatte Idli", "ಬಿಡದಿ ತಟ್ಟೆ ಇಡ್ಲಿ", "Soft and large idli.", "thatte,idli"),
+            make_food("Ragi Mudde", "ರಾಗಿ ಮುದ್ದೆ", "Traditional millet dish.", "ragi,mudde"),
+            make_food("Ragi Rotti", "ರಾಗಿ ರೊಟ್ಟಿ", "Traditional millet flatbread.", "ragi,roti"),
+            make_food("Holige", "ಹೋಳಿಗೆ", "Sweet stuffed flatbread.", "holige,obbattu"),
+            make_food("Masala Dosa", "ಮಸಾಲೆ ದೋಸೆ", "Crispy South Indian dosa.", "masala,dosa"),
+            make_food("Akki Rotti", "ಅಕ್ಕಿ ರೊಟ್ಟಿ", "Traditional rice flatbread.", "akki,roti")
+        ],
+        "places": [
+            make_place("Ramadevara Betta", "ರಾಮದೇವರ ಬೆಟ್ಟ", "Famous rocky hill.", "ramadevara,betta"),
+            make_place("Janapada Loka", "ಜನಪದ ಲೋಕ", "Karnataka folk culture museum.", "janapada,loka"),
+            make_place("Kanva Dam", "ಕಣ್ವ ಅಣೆಕಟ್ಟು", "Scenic reservoir.", "kanva,dam"),
+            make_place("Manchanabele Dam", "ಮಂಚನಬೆಲೆ ಅಣೆಕಟ್ಟು", "Beautiful reservoir.", "manchanabele,dam"),
+            make_place("Channapatna", "ಚನ್ನಪಟ್ಟಣ", "Famous wooden toys town.", "channapatna,toys"),
+            make_place("Sangama and Mekedatu", "ಸಂಗಮ ಮತ್ತು ಮೇಕೆದಾಟು", "Beautiful river destination.", "mekedatu,sangama")
+        ]
+    },
 
-"Ramanagara": {
-"food": [
-food("Bidadi Thatte Idli", "ಬಿಡದಿ ತಟ್ಟೆ ಇಡ್ಲಿ", "Large and soft traditional idli.", "thatte,idli"),
-food("Ragi Mudde", "ರಾಗಿ ಮುದ್ದೆ", "Traditional finger millet food.", "ragi,mudde"),
-food("Ragi Rotti", "ರಾಗಿ ರೊಟ್ಟಿ", "Traditional millet flatbread.", "ragi,roti"),
-food("Holige", "ಹೋಳಿಗೆ", "Sweet stuffed traditional flatbread.", "holige,obbattu"),
-food("Masala Dosa", "ಮಸಾಲೆ ದೋಸೆ", "Crispy South Indian dosa.", "masala,dosa"),
-food("Akki Rotti", "ಅಕ್ಕಿ ರೊಟ್ಟಿ", "Traditional rice flatbread.", "akki,rotti")
-],
-"places": [
-place("Ramadevara Betta", "ರಾಮದೇವರ ಬೆಟ್ಟ", "Famous rocky hill and nature destination.", "ramadevara,betta"),
-place("Janapada Loka", "ಜನಪದ ಲೋಕ", "Museum showcasing Karnataka folk culture.", "janapada,loka"),
-place("Kanva Dam", "ಕಣ್ವ ಅಣೆಕಟ್ಟು", "Scenic reservoir surrounded by nature.", "kanva,dam"),
-place("Manchanabele Dam", "ಮಂಚನಬೆಲೆ ಅಣೆಕಟ್ಟು", "Beautiful reservoir near Ramanagara.", "manchanabele,dam"),
-place("Channapatna", "ಚನ್ನಪಟ್ಟಣ", "Famous for colourful wooden toys.", "channapatna,toys"),
-place("Sangama and Mekedatu", "ಸಂಗಮ ಮತ್ತು ಮೇಕೆದಾಟು", "Beautiful river confluence and natural scenery.", "mekedatu,sangama")
-]
-},
+    "Pavagada": {
+        "food": [
+            make_food("Ragi Mudde", "ರಾಗಿ ಮುದ್ದೆ", "Traditional millet food.", "ragi,mudde"),
+            make_food("Jolada Rotti", "ಜೋಳದ ರೊಟ್ಟಿ", "Traditional sorghum flatbread.", "jolada,roti"),
+            make_food("Ennegayi", "ಎಣ್ಣೆಗಾಯಿ", "Stuffed brinjal curry.", "ennegayi,curry"),
+            make_food("Bisi Bele Bath", "ಬಿಸಿಬೇಳೆ ಬಾತ್", "Rice and lentil dish.", "bisibele,bath"),
+            make_food("Idli Vada", "ಇಡ್ಲಿ ವಡೆ", "South Indian breakfast.", "idli,vada"),
+            make_food("Holige", "ಹೋಳಿಗೆ", "Traditional sweet.", "holige,obbattu")
+        ],
+        "places": [
+            make_place("Pavagada Fort", "ಪಾವಗಡ ಕೋಟೆ", "Historic fort.", "pavagada,fort"),
+            make_place("Shani Mahatma Temple", "ಶನಿ ಮಹಾತ್ಮ ದೇವಸ್ಥಾನ", "Famous regional temple.", "shani,temple"),
+            make_place("Nidagal Fort", "ನಿಡಗಲ್ ಕೋಟೆ", "Historic hill fort.", "nidagal,fort"),
+            make_place("Madhugiri Fort", "ಮಧುಗಿರಿ ಕೋಟೆ", "Famous hill fort.", "madhugiri,fort"),
+            make_place("Jayamangali Reserve", "ಜಯಮಂಗಲಿ ಮೀಸಲು ಪ್ರದೇಶ", "Natural wildlife area.", "blackbuck,wildlife"),
+            make_place("Nagalamadike Temple", "ನಾಗಲಮಡಿಕೆ ದೇವಸ್ಥಾನ", "Regional temple.", "subramanya,temple")
+        ]
+    },
 
-"Pavagada": {
-"food": [
-food("Ragi Mudde", "ರಾಗಿ ಮುದ್ದೆ", "Traditional millet-based Karnataka dish.", "ragi,mudde"),
-food("Jolada Rotti", "ಜೋಳದ ರೊಟ್ಟಿ", "Traditional sorghum flatbread.", "jolada,rotti"),
-food("Ennegayi", "ಎಣ್ಣೆಗಾಯಿ", "Stuffed brinjal curry.", "ennegayi,curry"),
-food("Bisi Bele Bath", "ಬಿಸಿಬೇಳೆ ಬಾತ್", "Rice and lentil Karnataka dish.", "bisibele,bath"),
-food("Idli Vada", "ಇಡ್ಲಿ ವಡೆ", "Popular South Indian breakfast.", "idli,vada"),
-food("Holige", "ಹೋಳಿಗೆ", "Traditional sweet flatbread.", "holige,obbattu")
-],
-"places": [
-place("Pavagada Fort", "ಪಾವಗಡ ಕೋಟೆ", "Historic fort in Pavagada.", "pavagada,fort"),
-place("Shani Mahatma Temple", "ಶನಿ ಮಹಾತ್ಮ ದೇವಸ್ಥಾನ", "Temple in the Pavagada region.", "shani,temple"),
-place("Nidagal Fort", "ನಿಡಗಲ್ ಕೋಟೆ", "Historic fort and hill destination.", "nidagal,fort"),
-place("Madhugiri Fort", "ಮಧುಗಿರಿ ಕೋಟೆ", "Famous hill fort near Pavagada.", "madhugiri,fort"),
-place("Jayamangali Reserve", "ಜಯಮಂಗಲಿ ಮೀಸಲು ಪ್ರದೇಶ", "Wildlife and natural landscape near Madhugiri.", "blackbuck,wildlife"),
-place("Nagalamadike Temple", "ನಾಗಲಮಡಿಕೆ ದೇವಸ್ಥಾನ", "Religious destination in the Pavagada region.", "subramanya,temple")
-]
-},
-
-"Shivamogga": {
-"food": [
-food("Akki Rotti", "ಅಕ್ಕಿ ರೊಟ್ಟಿ", "Traditional rice flatbread.", "akki,rotti"),
-food("Patrode", "ಪತ್ರೊಡೆ", "Traditional colocasia leaf dish.", "patrode"),
-food("Kadubu", "ಕಡುಬು", "Traditional steamed food.", "kadubu"),
-food("Neer Dosa", "ನೀರು ದೋಸೆ", "Soft thin rice dosa.", "neer,dosa"),
-food("Appe Midi Pickle", "ಅಪ್ಪೆ ಮಿಡಿ ಉಪ್ಪಿನಕಾಯಿ", "Traditional tender mango pickle.", "mango,pickle"),
-food("Malnad Thambli", "ಮಲೆನಾಡು ತಂಬುಳಿ", "Traditional yogurt-based dish.", "thambli,food")
-],
-"places": [
-place("Jog Falls", "ಜೋಗ ಜಲಪಾತ", "One of Karnataka's famous waterfalls.", "jog,falls"),
-place("Sakrebailu Elephant Camp", "ಸಕ್ರೆಬೈಲು ಆನೆ ಶಿಬಿರ", "Forest elephant camp near Shivamogga.", "sakrebailu,elephant"),
-place("Gajanur Dam", "ಗಾಜನೂರು ಅಣೆಕಟ್ಟು", "Scenic dam near Shivamogga.", "gajanur,dam"),
-place("Shivappa Nayaka Palace", "ಶಿವಪ್ಪ ನಾಯಕ ಅರಮನೆ", "Historic palace and museum.", "shivappa,nayaka,palace"),
-place("Kundadri Hills", "ಕುಂದಾದ್ರಿ ಬೆಟ್ಟ", "Scenic hill destination.", "kundadri,hills"),
-place("Agumbe", "ಆಗುಂಬೆ", "Beautiful rainforest and sunset destination.", "agumbe,western,ghats")
-]
-}
-
+    "Shivamogga": {
+        "food": [
+            make_food("Akki Rotti", "ಅಕ್ಕಿ ರೊಟ್ಟಿ", "Traditional rice flatbread.", "akki,roti"),
+            make_food("Patrode", "ಪತ್ರೊಡೆ", "Traditional colocasia leaf dish.", "patrode"),
+            make_food("Kadubu", "ಕಡುಬು", "Traditional steamed food.", "kadubu"),
+            make_food("Neer Dosa", "ನೀರು ದೋಸೆ", "Soft thin rice dosa.", "neer,dosa"),
+            make_food("Appe Midi Pickle", "ಅಪ್ಪೆ ಮಿಡಿ ಉಪ್ಪಿನಕಾಯಿ", "Traditional mango pickle.", "mango,pickle"),
+            make_food("Malnad Thambli", "ಮಲೆನಾಡು ತಂಬುಳಿ", "Traditional yogurt dish.", "thambli,food")
+        ],
+        "places": [
+            make_place("Jog Falls", "ಜೋಗ ಜಲಪಾತ", "Famous Karnataka waterfall.", "jog,falls"),
+            make_place("Sakrebailu Elephant Camp", "ಸಕ್ರೆಬೈಲು ಆನೆ ಶಿಬಿರ", "Elephant camp.", "sakrebailu,elephant"),
+            make_place("Gajanur Dam", "ಗಾಜನೂರು ಅಣೆಕಟ್ಟು", "Scenic dam.", "gajanur,dam"),
+            make_place("Shivappa Nayaka Palace", "ಶಿವಪ್ಪ ನಾಯಕ ಅರಮನೆ", "Historic palace and museum.", "shivappa,nayaka,palace"),
+            make_place("Kundadri Hills", "ಕುಂದಾದ್ರಿ ಬೆಟ್ಟ", "Beautiful hill destination.", "kundadri,hills"),
+            make_place("Agumbe", "ಆಗುಂಬೆ", "Rainforest and sunset destination.", "agumbe,western,ghats")
+        ]
+    }
 }
 
 # ==========================================
@@ -232,48 +228,48 @@ place("Agumbe", "ಆಗುಂಬೆ", "Beautiful rainforest and sunset destinati
 # ==========================================
 
 ROOMS = [
-{
-"name": "Deluxe Room",
-"kn": "ಡಿಲಕ್ಸ್ ಕೊಠಡಿ",
-"price": "₹1,500 / night",
-"description": "Comfortable room with modern facilities.",
-"image": "https://loremflickr.com/900/600/hotel,bedroom"
-},
-{
-"name": "Mountain View Room",
-"kn": "ಪರ್ವತ ನೋಟದ ಕೊಠಡಿ",
-"price": "₹2,000 / night",
-"description": "Enjoy a peaceful mountain view.",
-"image": "https://loremflickr.com/900/600/mountain,hotel,room"
-},
-{
-"name": "Luxury Suite",
-"kn": "ಐಷಾರಾಮಿ ಸೂಟ್",
-"price": "₹3,000 / night",
-"description": "Spacious and elegant accommodation.",
-"image": "https://loremflickr.com/900/600/luxury,hotel,bedroom"
-},
-{
-"name": "Nature Cottage",
-"kn": "ಪ್ರಕೃತಿ ಕಾಟೇಜ್",
-"price": "₹2,500 / night",
-"description": "Peaceful cottage surrounded by nature.",
-"image": "https://loremflickr.com/900/600/wooden,cottage"
-},
-{
-"name": "Family Room",
-"kn": "ಕುಟುಂಬ ಕೊಠಡಿ",
-"price": "₹2,800 / night",
-"description": "Comfortable room for families.",
-"image": "https://loremflickr.com/900/600/family,hotel,room"
-},
-{
-"name": "Garden View Room",
-"kn": "ಉದ್ಯಾನ ನೋಟದ ಕೊಠಡಿ",
-"price": "₹1,800 / night",
-"description": "Relax with a beautiful garden view.",
-"image": "https://loremflickr.com/900/600/garden,hotel,room"
-}
+    {
+        "name": "Deluxe Room",
+        "kn": "ಡಿಲಕ್ಸ್ ಕೊಠಡಿ",
+        "description": "Comfortable room with modern facilities.",
+        "price": "₹1,500 / night",
+        "image": "https://loremflickr.com/900/600/hotel,bedroom"
+    },
+    {
+        "name": "Mountain View Room",
+        "kn": "ಪರ್ವತ ನೋಟದ ಕೊಠಡಿ",
+        "description": "Enjoy a peaceful mountain view.",
+        "price": "₹2,000 / night",
+        "image": "https://loremflickr.com/900/600/mountain,hotel,room"
+    },
+    {
+        "name": "Luxury Suite",
+        "kn": "ಐಷಾರಾಮಿ ಸೂಟ್",
+        "description": "Spacious and elegant accommodation.",
+        "price": "₹3,000 / night",
+        "image": "https://loremflickr.com/900/600/luxury,hotel,bedroom"
+    },
+    {
+        "name": "Nature Cottage",
+        "kn": "ಪ್ರಕೃತಿ ಕಾಟೇಜ್",
+        "description": "Peaceful cottage surrounded by nature.",
+        "price": "₹2,500 / night",
+        "image": "https://loremflickr.com/900/600/wooden,cottage"
+    },
+    {
+        "name": "Family Room",
+        "kn": "ಕುಟುಂಬ ಕೊಠಡಿ",
+        "description": "Comfortable accommodation for families.",
+        "price": "₹2,800 / night",
+        "image": "https://loremflickr.com/900/600/family,hotel,room"
+    },
+    {
+        "name": "Garden View Room",
+        "kn": "ಉದ್ಯಾನ ನೋಟದ ಕೊಠಡಿ",
+        "description": "Relax with a beautiful garden view.",
+        "price": "₹1,800 / night",
+        "image": "https://loremflickr.com/900/600/garden,hotel,room"
+    }
 ]
 
 # ==========================================
@@ -296,29 +292,30 @@ for key, value in defaults.items():
 
 language = st.session_state.language
 t = LANG[language]
-city = st.session_state.city
+
 
 def display_name(item):
-    if language == "Kannada":
-        return item["kn"]
-    return item["name"]
+    return item["kn"] if language == "Kannada" else item["name"]
+
 
 def go_home():
     st.session_state.page = "home"
     st.rerun()
 
+
 def show_back():
-    if st.button(t["back"], key="back_button"):
+    if st.button(t["back"], key="back"):
         go_home()
 
+
 # ==========================================
-# DESIGN
+# APP DESIGN
 # ==========================================
 
 st.markdown("""
 <style>
 .stApp {
-    background: #f7f8f2;
+    background-color: #f7f8f2;
 }
 .main-title {
     text-align: center;
@@ -331,7 +328,7 @@ st.markdown("""
     color: #687b68;
     font-size: 18px;
 }
-h2, h3 {
+h1, h2, h3 {
     color: #285b40;
 }
 div.stButton > button {
@@ -350,7 +347,7 @@ div.stButton > button:hover {
 """, unsafe_allow_html=True)
 
 # ==========================================
-# HEADER AND LANGUAGE
+# HEADER
 # ==========================================
 
 st.markdown(
@@ -362,6 +359,10 @@ st.markdown(
     f'<p class="subtitle">{t["tagline"]}</p>',
     unsafe_allow_html=True
 )
+
+# ==========================================
+# LANGUAGE SELECTION
+# ==========================================
 
 st.markdown("### 🌐 " + t["language"])
 
@@ -395,7 +396,7 @@ if st.session_state.page == "home":
 
     st.markdown("## 📍 " + t["location"])
 
-    if st.button(t["detect"]):
+    if st.button(t["detect"], key="detect_location"):
         st.session_state.detect = True
 
     if st.session_state.detect:
@@ -418,7 +419,6 @@ if st.session_state.page == "home":
                 )
 
                 if location:
-
                     address = location.raw.get("address", {})
 
                     detected_city = (
@@ -426,59 +426,53 @@ if st.session_state.page == "home":
                         or address.get("town")
                         or address.get("municipality")
                         or address.get("county")
+                        or ""
                     )
 
-                    if detected_city:
+                    city_text = detected_city.lower()
 
-                        city_text = detected_city.lower()
+                    city_mapping = {
+                        "bengaluru": "Bengaluru",
+                        "bangalore": "Bengaluru",
+                        "mysuru": "Mysuru",
+                        "mysore": "Mysuru",
+                        "madikeri": "Madikeri",
+                        "coorg": "Madikeri",
+                        "ramanagara": "Ramanagara",
+                        "pavagada": "Pavagada",
+                        "shivamogga": "Shivamogga",
+                        "shimoga": "Shivamogga"
+                    }
 
-                        city_mapping = {
-                            "bengaluru": "Bengaluru",
-                            "bangalore": "Bengaluru",
-                            "mysuru": "Mysuru",
-                            "mysore": "Mysuru",
-                            "madikeri": "Madikeri",
-                            "coorg": "Madikeri",
-                            "ramanagara": "Ramanagara",
-                            "pavagada": "Pavagada",
-                            "shivamogga": "Shivamogga",
-                            "shimoga": "Shivamogga"
-                        }
+                    matched_city = None
 
-                        matched_city = None
+                    for key, value in city_mapping.items():
+                        if key in city_text:
+                            matched_city = value
+                            break
 
-                        for key, value in city_mapping.items():
-                            if key in city_text:
-                                matched_city = value
-                                break
-
-                        if matched_city:
-                            st.session_state.city = matched_city
-                            st.success(
-                                t["location_found"] + ": " + matched_city
-                            )
-                            st.session_state.detect = False
-                            st.rerun()
-                        else:
-                            st.warning(t["not_available"])
+                    if matched_city:
+                        st.session_state.city = matched_city
+                        st.session_state.detect = False
+                        st.success(t["location_found"] + ": " + matched_city)
+                        st.rerun()
                     else:
-                        st.warning(t["location_error"])
+                        st.warning(t["not_available"])
+                        st.session_state.detect = False
+
+                else:
+                    st.warning(t["location_error"])
+                    st.session_state.detect = False
 
         except Exception:
             st.warning(t["location_error"])
+            st.session_state.detect = False
 
     # CITY SELECTOR
 
     st.markdown("### 🏙️ " + t["city"])
 
-    cities = [
-        "Bengaluru",
-        "Mysuru",
-        "Madikeri",
-        "Ramanagara",
-        "Pavagada",
-        "Shivamogga"
-    ]
+    cities = list(DATA.keys())
 
     selected_city = st.selectbox(
         t["select_city"],
@@ -558,44 +552,4 @@ if st.session_state.page == "home":
                 st.session_state.page = "place_details"
                 st.rerun()
 
-    st.divider()
-
-    # ======================================
-    # ROOMS SECTION
-    # ======================================
-
-    st.header("🏡 " + t["rooms"])
-
-    cols = st.columns(3)
-
-    for i, item in enumerate(ROOMS):
-
-        with cols[i % 3]:
-
-            st.image(item["image"], use_container_width=True)
-
-            st.subheader(display_name(item))
-
-            if language == "English":
-                st.caption(item["description"])
-
-            st.write(t["price"] + ": " + item["price"])
-
-            if st.button(
-                t["details"],
-                key="room_" + str(i)
-            ):
-                st.session_state.room = item
-                st.session_state.page = "room_details"
-                st.rerun()
-
-    # ======================================
-    # SELECTED ITEMS
-    # ======================================
-
-    st.divider()
-    st.header("⭐ " + t["selected"])
-
-    if st.session_state.food:
-      
-                
+    st.divide
