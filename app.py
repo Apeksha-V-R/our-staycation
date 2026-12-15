@@ -2,9 +2,10 @@
 import streamlit as st
 from streamlit_geolocation import streamlit_geolocation
 from geopy.geocoders import Nominatim
+from urllib.parse import quote
 
 # ==========================================
-# OUR STAYCATION - COMPLETE APPLICATION
+# OUR STAYCATION
 # ==========================================
 
 st.set_page_config(
@@ -14,261 +15,263 @@ st.set_page_config(
 )
 
 # ==========================================
-# LANGUAGE DATABASE
+# LANGUAGE
 # ==========================================
 
 LANG = {
     "English": {
-        "welcome": "Welcome to Our Staycation!",
-        "tagline": "Discover. Explore. Stay.",
-        "language": "Choose Your Language",
-        "location": "Discover Your Location",
-        "detect": "Detect My Location 📍",
-        "city": "Select Your City",
-        "food": "Famous Food",
-        "places": "Famous Places",
-        "rooms": "Explore Rooms",
-        "description": "Discover famous food, tourist places and comfortable homestays.",
-        "details": "View Details",
-        "price": "Price",
-        "back": "⬅ Back to Home",
-        "selected": "Your Selections",
-        "food_selected": "Selected Food",
-        "room_selected": "Selected Room",
-        "permission": "Allow location permission in your browser.",
-        "location_error": "Location not detected. Please select your city manually.",
-        "location_found": "Your detected location",
-        "not_available": "Sorry, this city is not currently available.",
-        "room_info": "Room Details",
-        "food_info": "Food Details",
-        "place_info": "Place Details",
-        "confirm": "Select This",
-        "success": "Your selection has been saved!",
-        "select_city": "Choose City",
-        "no_selection": "No selection yet",
-        "footer": "Discover. Explore. Stay."
+        "welcome": "Discover Your Perfect Staycation",
+        "subtitle": "Explore beautiful places, delicious food and comfortable rooms.",
+        "city": "Select your city",
+        "location": "Detect My Location",
+        "detected": "Detected location",
+        "food": "Famous Foods",
+        "places": "Nearby Places",
+        "rooms": "Choose Your Room",
+        "price": "Approximate Price",
+        "distance": "Approximate Distance",
+        "view": "View Details",
+        "select": "Select",
+        "selected": "Selected",
+        "menu": "Explore Our Staycation",
+        "home": "Home",
+        "total": "Estimated total",
+        "map": "View on Google Maps",
+        "about": "Prices and distances are approximate and may vary.",
+        "food_heading": "Taste the Local Specialities",
+        "place_heading": "Explore Nearby Attractions",
+        "room_heading": "Find Your Comfortable Stay",
+        "back": "Back to Home",
+        "no_location": "Location could not be detected. Please select your city manually.",
+        "food_cart": "Your Food Selection",
+        "room_cart": "Your Room Selection",
+        "quantity": "Quantity",
+        "confirm": "Your Selection",
+        "contact": "Contact the homestay for final availability and booking."
     },
-    "Kannada": {
-        "welcome": "Our Staycation ಗೆ ಸ್ವಾಗತ!",
-        "tagline": "ಅನ್ವೇಷಿಸಿ. ಸುತ್ತಾಡಿ. ತಂಗಿರಿ.",
-        "language": "ನಿಮ್ಮ ಭಾಷೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ",
-        "location": "ನಿಮ್ಮ ಸ್ಥಳವನ್ನು ತಿಳಿಯಿರಿ",
-        "detect": "ನನ್ನ ಸ್ಥಳ ಪತ್ತೆಹಚ್ಚಿ 📍",
+    "ಕನ್ನಡ": {
+        "welcome": "ನಿಮ್ಮ ಸುಂದರ ವಾಸ್ತವ್ಯವನ್ನು ಕಂಡುಕೊಳ್ಳಿ",
+        "subtitle": "ಸುಂದರ ಸ್ಥಳಗಳು, ರುಚಿಕರ ಆಹಾರ ಮತ್ತು ಆರಾಮದಾಯಕ ಕೊಠಡಿಗಳನ್ನು ಅನ್ವೇಷಿಸಿ.",
         "city": "ನಿಮ್ಮ ನಗರವನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+        "location": "ನನ್ನ ಸ್ಥಳವನ್ನು ಪತ್ತೆಹಚ್ಚಿ",
+        "detected": "ಪತ್ತೆಯಾದ ಸ್ಥಳ",
         "food": "ಪ್ರಸಿದ್ಧ ಆಹಾರಗಳು",
-        "places": "ಪ್ರಸಿದ್ಧ ಸ್ಥಳಗಳು",
-        "rooms": "ಕೊಠಡಿಗಳನ್ನು ವೀಕ್ಷಿಸಿ",
-        "description": "ಪ್ರಸಿದ್ಧ ಆಹಾರಗಳು, ಪ್ರವಾಸಿ ತಾಣಗಳು ಮತ್ತು ವಸತಿ ಸೌಲಭ್ಯಗಳನ್ನು ಅನ್ವೇಷಿಸಿ.",
-        "details": "ವಿವರಗಳನ್ನು ವೀಕ್ಷಿಸಿ",
-        "price": "ಬೆಲೆ",
-        "back": "⬅ ಮುಖಪುಟಕ್ಕೆ ಹಿಂತಿರುಗಿ",
-        "selected": "ನಿಮ್ಮ ಆಯ್ಕೆಗಳು",
-        "food_selected": "ಆಯ್ಕೆ ಮಾಡಿದ ಆಹಾರ",
-        "room_selected": "ಆಯ್ಕೆ ಮಾಡಿದ ಕೊಠಡಿ",
-        "permission": "ದಯವಿಟ್ಟು ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಸ್ಥಳ ಅನುಮತಿಯನ್ನು ನೀಡಿ.",
-        "location_error": "ಸ್ಥಳ ಪತ್ತೆಯಾಗಿಲ್ಲ. ದಯವಿಟ್ಟು ನಗರವನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
-        "location_found": "ನಿಮ್ಮ ಪತ್ತೆಯಾದ ಸ್ಥಳ",
-        "not_available": "ಈ ನಗರವು ಲಭ್ಯವಿಲ್ಲ.",
-        "room_info": "ಕೊಠಡಿಯ ವಿವರಗಳು",
-        "food_info": "ಆಹಾರದ ವಿವರಗಳು",
-        "place_info": "ಸ್ಥಳದ ವಿವರಗಳು",
-        "confirm": "ಇದನ್ನು ಆಯ್ಕೆಮಾಡಿ",
-        "success": "ನಿಮ್ಮ ಆಯ್ಕೆಯನ್ನು ಉಳಿಸಲಾಗಿದೆ!",
-        "select_city": "ನಗರವನ್ನು ಆಯ್ಕೆಮಾಡಿ",
-        "no_selection": "ಇನ್ನೂ ಯಾವುದೇ ಆಯ್ಕೆ ಇಲ್ಲ",
-        "footer": "ಅನ್ವೇಷಿಸಿ. ಸುತ್ತಾಡಿ. ತಂಗಿರಿ."
+        "places": "ಹತ್ತಿರದ ಪ್ರವಾಸಿ ಸ್ಥಳಗಳು",
+        "rooms": "ನಿಮ್ಮ ಕೊಠಡಿಯನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+        "price": "ಅಂದಾಜು ಬೆಲೆ",
+        "distance": "ಅಂದಾಜು ದೂರ",
+        "view": "ವಿವರಗಳನ್ನು ನೋಡಿ",
+        "select": "ಆಯ್ಕೆಮಾಡಿ",
+        "selected": "ಆಯ್ಕೆಮಾಡಲಾಗಿದೆ",
+        "menu": "ನಮ್ಮ ಸ್ಟೇಕೇಶನ್ ಅನ್ವೇಷಿಸಿ",
+        "home": "ಮುಖಪುಟ",
+        "total": "ಅಂದಾಜು ಒಟ್ಟು ಬೆಲೆ",
+        "map": "ಗೂಗಲ್ ಮ್ಯಾಪ್‌ನಲ್ಲಿ ನೋಡಿ",
+        "about": "ಬೆಲೆ ಮತ್ತು ದೂರ ಅಂದಾಜು ಮಾತ್ರ. ಬದಲಾಗಬಹುದು.",
+        "food_heading": "ಸ್ಥಳೀಯ ವಿಶೇಷ ಆಹಾರಗಳನ್ನು ಸವಿಯಿರಿ",
+        "place_heading": "ಹತ್ತಿರದ ಪ್ರವಾಸಿ ಸ್ಥಳಗಳನ್ನು ಅನ್ವೇಷಿಸಿ",
+        "room_heading": "ನಿಮ್ಮ ಆರಾಮದಾಯಕ ಕೊಠಡಿಯನ್ನು ಹುಡುಕಿ",
+        "back": "ಮುಖಪುಟಕ್ಕೆ ಹಿಂತಿರುಗಿ",
+        "no_location": "ಸ್ಥಳ ಪತ್ತೆಯಾಗಿಲ್ಲ. ದಯವಿಟ್ಟು ನಗರವನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
+        "food_cart": "ನಿಮ್ಮ ಆಹಾರದ ಆಯ್ಕೆ",
+        "room_cart": "ನಿಮ್ಮ ಕೊಠಡಿಯ ಆಯ್ಕೆ",
+        "quantity": "ಪ್ರಮಾಣ",
+        "confirm": "ನಿಮ್ಮ ಆಯ್ಕೆ",
+        "contact": "ಬುಕಿಂಗ್‌ಗಾಗಿ ಹೋಂಸ್ಟೇ ಸಂಪರ್ಕಿಸಿ."
     }
 }
 
 # ==========================================
-# DATA HELPERS
+# IMAGE LINKS
 # ==========================================
 
-def make_food(name, kn, description, photo):
-    return {
-        "name": name,
-        "kn": kn,
-        "description": description,
-        "image": "https://loremflickr.com/900/600/" + photo,
-        "price": "See local menu"
-    }
+FOOD_IMAGES = [
+    "https://images.unsplash.com/photo-1565557623262-b51c2513a641",
+    "https://images.unsplash.com/photo-1589302168068-964664d93dc0",
+    "https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8",
+    "https://images.unsplash.com/photo-1601050690597-df0568f70950",
+    "https://images.unsplash.com/photo-1603894584373-5ac82b2ae398",
+    "https://images.unsplash.com/photo-1547592180-85f173990554"
+]
 
+PLACE_IMAGES = [
+    "https://images.unsplash.com/photo-1470770841072-f978cf4d019e",
+    "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee",
+    "https://images.unsplash.com/photo-1472396961693-142e6e269027",
+    "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b",
+    "https://images.unsplash.com/photo-1501785888041-af3ef285b470",
+    "https://images.unsplash.com/photo-1441974231531-c6227db76b6e"
+]
 
-def make_place(name, kn, description, photo):
-    return {
-        "name": name,
-        "kn": kn,
-        "description": description,
-        "image": "https://loremflickr.com/900/600/" + photo
-    }
-
+ROOM_IMAGES = [
+    "https://images.unsplash.com/photo-1611892440504-42a792e24d32",
+    "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace",
+    "https://images.unsplash.com/photo-1611892440504-42a792e24d32",
+    "https://images.unsplash.com/photo-1590490360182-c33d57733427"
+]
 
 # ==========================================
-# CITY DATABASE
+# CITY DATA
+# Food format: English, Kannada, price
+# Place format: English, Kannada, distance in km
+# Distances are approximate from city centre.
 # ==========================================
 
 DATA = {
+
     "Bengaluru": {
-        "food": [
-            make_food("Masala Dosa", "ಮಸಾಲೆ ದೋಸೆ", "Crispy dosa with potato masala.", "masala,dosa"),
-            make_food("Idli Vada", "ಇಡ್ಲಿ ವಡೆ", "Soft idli with crispy vada.", "idli,vada"),
-            make_food("Donne Biryani", "ದೊನ್ನೆ ಬಿರಿಯಾನಿ", "Famous Bengaluru biryani.", "biryani"),
-            make_food("Chow Chow Bath", "ಚೌ ಚೌ ಬಾತ್", "Popular Karnataka breakfast.", "south,indian,breakfast"),
-            make_food("Benne Dosa", "ಬೆಣ್ಣೆ ದೋಸೆ", "Butter dosa with chutney.", "butter,dosa"),
-            make_food("Filter Coffee", "ಫಿಲ್ಟರ್ ಕಾಫಿ", "Traditional South Indian coffee.", "filter,coffee")
+        "ಕನ್ನಡ": "ಬೆಂಗಳೂರು",
+        "foods": [
+            ("Masala Dosa", "ಮಸಾಲೆ ದೋಸೆ", 80),
+            ("Idli Vada", "ಇಡ್ಲಿ ವಡೆ", 50),
+            ("Bisi Bele Bath", "ಬಿಸಿ ಬೇಳೆ ಬಾತ್", 90),
+            ("Ragi Mudde", "ರಾಗಿ ಮುದ್ದೆ", 100),
+            ("Mysore Pak", "ಮೈಸೂರು ಪಾಕ್", 60),
+            ("Filter Coffee", "ಫಿಲ್ಟರ್ ಕಾಫಿ", 30)
         ],
         "places": [
-            make_place("Lalbagh Garden", "ಲಾಲ್‌ಬಾಗ್ ಉದ್ಯಾನ", "Beautiful botanical garden.", "lalbagh,bangalore"),
-            make_place("Cubbon Park", "ಕಬ್ಬನ್ ಪಾರ್ಕ್", "Green park in the city.", "cubbon,park"),
-            make_place("Bangalore Palace", "ಬೆಂಗಳೂರು ಅರಮನೆ", "Historic royal palace.", "bangalore,palace"),
-            make_place("ISKCON Temple", "ಇಸ್ಕಾನ್ ದೇವಸ್ಥಾನ", "Famous Krishna temple.", "iskcon,temple"),
-            make_place("Vidhana Soudha", "ವಿಧಾನಸೌಧ", "Iconic government building.", "vidhana,soudha"),
-            make_place("Visvesvaraya Museum", "ವಿಶ್ವೇಶ್ವರಯ್ಯ ವಸ್ತುಸಂಗ್ರಹಾಲಯ", "Science and technology museum.", "science,museum")
+            ("Lalbagh Botanical Garden", "ಲಾಲ್‌ಬಾಗ್ ಉದ್ಯಾನವನ", 4),
+            ("Cubbon Park", "ಕಬ್ಬನ್ ಪಾರ್ಕ್", 3),
+            ("Bangalore Palace", "ಬೆಂಗಳೂರು ಅರಮನೆ", 5),
+            ("ISKCON Temple", "ಇಸ್ಕಾನ್ ದೇವಸ್ಥಾನ", 8),
+            ("Bannerghatta Biological Park", "ಬನ್ನೇರುಘಟ್ಟ ಉದ್ಯಾನವನ", 22),
+            ("Nandi Hills", "ನಂದಿ ಬೆಟ್ಟ", 60)
         ]
     },
 
     "Mysuru": {
-        "food": [
-            make_food("Mysore Pak", "ಮೈಸೂರು ಪಾಕ್", "Famous traditional sweet.", "mysore,pak"),
-            make_food("Mysore Masala Dosa", "ಮೈಸೂರು ಮಸಾಲೆ ದೋಸೆ", "Popular Mysuru dosa.", "masala,dosa"),
-            make_food("Mysore Bonda", "ಮೈಸೂರು ಬೋಂಡಾ", "Crispy traditional snack.", "mysore,bonda"),
-            make_food("Bisibele Bath", "ಬಿಸಿಬೇಳೆ ಬಾತ್", "Rice and lentil dish.", "bisibele,bath"),
-            make_food("Ragi Mudde", "ರಾಗಿ ಮುದ್ದೆ", "Traditional millet food.", "ragi,mudde"),
-            make_food("Chiroti", "ಚಿರೋಟಿ", "Traditional layered sweet.", "chiroti,sweet")
+        "ಕನ್ನಡ": "ಮೈಸೂರು",
+        "foods": [
+            ("Mysore Masala Dosa", "ಮೈಸೂರು ಮಸಾಲೆ ದೋಸೆ", 90),
+            ("Mysore Pak", "ಮೈಸೂರು ಪಾಕ್", 60),
+            ("Ragi Mudde", "ರಾಗಿ ಮುದ್ದೆ", 100),
+            ("Mysore Bonda", "ಮೈಸೂರು ಬೋಂಡಾ", 50),
+            ("Idli Sambar", "ಇಡ್ಲಿ ಸಾಂಬಾರ್", 50),
+            ("Puliyogare", "ಪುಳಿಯೋಗರೆ", 70)
         ],
         "places": [
-            make_place("Mysore Palace", "ಮೈಸೂರು ಅರಮನೆ", "Famous royal palace.", "mysore,palace"),
-            make_place("Chamundi Hills", "ಚಾಮುಂಡಿ ಬೆಟ್ಟ", "Hilltop temple and views.", "chamundi,hills"),
-            make_place("Mysore Zoo", "ಮೈಸೂರು ಮೃಗಾಲಯ", "Popular zoological garden.", "mysore,zoo"),
-            make_place("Brindavan Gardens", "ಬೃಂದಾವನ ಉದ್ಯಾನ", "Beautiful gardens and fountains.", "brindavan,gardens"),
-            make_place("St Philomena Church", "ಸೇಂಟ್ ಫಿಲೋಮಿನಾ ಚರ್ಚ್", "Historic church.", "philomena,church"),
-            make_place("Sand Sculpture Museum", "ಮರಳು ಶಿಲ್ಪ ವಸ್ತುಸಂಗ್ರಹಾಲಯ", "Creative sand sculptures.", "sand,sculpture,museum")
+            ("Mysore Palace", "ಮೈಸೂರು ಅರಮನೆ", 2),
+            ("Chamundi Hills", "ಚಾಮುಂಡಿ ಬೆಟ್ಟ", 13),
+            ("Brindavan Gardens", "ಬೃಂದಾವನ ಉದ್ಯಾನವನ", 22),
+            ("Mysore Zoo", "ಮೈಸೂರು ಮೃಗಾಲಯ", 3),
+            ("St. Philomena's Church", "ಸೇಂಟ್ ಫಿಲೋಮಿನಾ ಚರ್ಚ್", 3),
+            ("Karanji Lake", "ಕಾರಂಜಿ ಕೆರೆ", 4)
         ]
     },
 
     "Madikeri": {
-        "food": [
-            make_food("Coorg Pandi Curry", "ಕೊಡಗಿನ ಪಾಂಡಿ ಕರಿ", "Traditional Kodava curry.", "coorg,pandi,curry"),
-            make_food("Kadambuttu", "ಕಡಂಬುಟ್ಟು", "Steamed rice dumplings.", "kadambuttu"),
-            make_food("Akki Rotti", "ಅಕ್ಕಿ ರೊಟ್ಟಿ", "Traditional rice flatbread.", "akki,rotti"),
-            make_food("Noolputtu", "ನೂಲ್ಪುಟ್ಟು", "Traditional rice noodles.", "rice,noodles"),
-            make_food("Bamboo Shoot Curry", "ಬಿದಿರಿನ ಮೊಳಕೆ ಸಾರು", "Regional bamboo shoot curry.", "bamboo,shoot,curry"),
-            make_food("Coorg Coffee", "ಕೊಡಗಿನ ಕಾಫಿ", "Famous local coffee.", "coorg,coffee")
+        "ಕನ್ನಡ": "ಮಡಿಕೇರಿ",
+        "foods": [
+            ("Coorg Pandi Curry", "ಕೊಡವ ಪಾಂಡಿ ಕರಿ", 250),
+            ("Kadambuttu", "ಕಡಂಬಟ್ಟು", 100),
+            ("Akki Rotti", "ಅಕ್ಕಿ ರೊಟ್ಟಿ", 80),
+            ("Bamboo Shoot Curry", "ಬಿದಿರು ಮೊಳಕೆ ಕರಿ", 150),
+            ("Coorg Coffee", "ಕೊಡಗು ಕಾಫಿ", 50),
+            ("Noolputtu", "ನೂಲ್ಪುಟ್ಟು", 100)
         ],
         "places": [
-            make_place("Abbey Falls", "ಅಬ್ಬೆ ಜಲಪಾತ", "Beautiful waterfall.", "abbey,falls,coorg"),
-            make_place("Raja's Seat", "ರಾಜಾಸೀಟ್", "Scenic sunset viewpoint.", "rajas,seat,coorg"),
-            make_place("Madikeri Fort", "ಮಡಿಕೇರಿ ಕೋಟೆ", "Historic fort.", "madikeri,fort"),
-            make_place("Omkareshwara Temple", "ಓಂಕಾರೇಶ್ವರ ದೇವಸ್ಥಾನ", "Historic temple.", "omkareshwara,temple"),
-            make_place("Mandalpatti", "ಮಂಡಲ್‌ಪಟ್ಟಿ", "Beautiful hilltop viewpoint.", "mandalpatti,coorg"),
-            make_place("Dubare", "ದುಬಾರೆ", "Nature destination.", "dubare,coorg")
+            ("Abbey Falls", "ಅಬ್ಬೆ ಜಲಪಾತ", 8),
+            ("Raja's Seat", "ರಾಜಾ ಸೀಟ್", 2),
+            ("Madikeri Fort", "ಮಡಿಕೇರಿ ಕೋಟೆ", 1),
+            ("Omkareshwara Temple", "ಓಂಕಾರೇಶ್ವರ ದೇವಸ್ಥಾನ", 1),
+            ("Mandalpatti View Point", "ಮಂಡಲಪಟ್ಟಿ ವೀಕ್ಷಣಾ ಸ್ಥಳ", 18),
+            ("Dubare Elephant Camp", "ದುಬಾರೆ ಆನೆ ಶಿಬಿರ", 30)
         ]
     },
 
     "Ramanagara": {
-        "food": [
-            make_food("Bidadi Thatte Idli", "ಬಿಡದಿ ತಟ್ಟೆ ಇಡ್ಲಿ", "Soft and large idli.", "thatte,idli"),
-            make_food("Ragi Mudde", "ರಾಗಿ ಮುದ್ದೆ", "Traditional millet dish.", "ragi,mudde"),
-            make_food("Ragi Rotti", "ರಾಗಿ ರೊಟ್ಟಿ", "Traditional millet flatbread.", "ragi,roti"),
-            make_food("Holige", "ಹೋಳಿಗೆ", "Sweet stuffed flatbread.", "holige,obbattu"),
-            make_food("Masala Dosa", "ಮಸಾಲೆ ದೋಸೆ", "Crispy South Indian dosa.", "masala,dosa"),
-            make_food("Akki Rotti", "ಅಕ್ಕಿ ರೊಟ್ಟಿ", "Traditional rice flatbread.", "akki,roti")
+        "ಕನ್ನಡ": "ರಾಮನಗರ",
+        "foods": [
+            ("Ragi Mudde", "ರಾಗಿ ಮುದ್ದೆ", 70),
+            ("Thatte Idli", "ತಟ್ಟೆ ಇಡ್ಲಿ", 40),
+            ("Masala Dosa", "ಮಸಾಲೆ ದೋಸೆ", 60),
+            ("Bisi Bele Bath", "ಬಿಸಿ ಬೇಳೆ ಬಾತ್", 70),
+            ("Mango Pickle Meal", "ಮಾವಿನಕಾಯಿ ಉಪ್ಪಿನಕಾಯಿ ಊಟ", 100),
+            ("Filter Coffee", "ಫಿಲ್ಟರ್ ಕಾಫಿ", 25)
         ],
         "places": [
-            make_place("Ramadevara Betta", "ರಾಮದೇವರ ಬೆಟ್ಟ", "Famous rocky hill.", "ramadevara,betta"),
-            make_place("Janapada Loka", "ಜನಪದ ಲೋಕ", "Karnataka folk culture museum.", "janapada,loka"),
-            make_place("Kanva Dam", "ಕಣ್ವ ಅಣೆಕಟ್ಟು", "Scenic reservoir.", "kanva,dam"),
-            make_place("Manchanabele Dam", "ಮಂಚನಬೆಲೆ ಅಣೆಕಟ್ಟು", "Beautiful reservoir.", "manchanabele,dam"),
-            make_place("Channapatna", "ಚನ್ನಪಟ್ಟಣ", "Famous wooden toys town.", "channapatna,toys"),
-            make_place("Sangama and Mekedatu", "ಸಂಗಮ ಮತ್ತು ಮೇಕೆದಾಟು", "Beautiful river destination.", "mekedatu,sangama")
+            ("Ramadevara Betta", "ರಾಮದೇವರ ಬೆಟ್ಟ", 4),
+            ("Janapada Loka", "ಜಾನಪದ ಲೋಕ", 8),
+            ("Channapatna Toy Town", "ಚನ್ನಪಟ್ಟಣ ಗೊಂಬೆಗಳ ನಗರ", 15),
+            ("Kanva Reservoir", "ಕಣ್ವ ಜಲಾಶಯ", 13),
+            ("Savandurga Hills", "ಸಾವನದುರ್ಗ ಬೆಟ್ಟ", 35),
+            ("Mekedatu", "ಮೇಕೆದಾಟು", 45)
         ]
     },
 
     "Pavagada": {
-        "food": [
-            make_food("Ragi Mudde", "ರಾಗಿ ಮುದ್ದೆ", "Traditional millet food.", "ragi,mudde"),
-            make_food("Jolada Rotti", "ಜೋಳದ ರೊಟ್ಟಿ", "Traditional sorghum flatbread.", "jolada,roti"),
-            make_food("Ennegayi", "ಎಣ್ಣೆಗಾಯಿ", "Stuffed brinjal curry.", "ennegayi,curry"),
-            make_food("Bisi Bele Bath", "ಬಿಸಿಬೇಳೆ ಬಾತ್", "Rice and lentil dish.", "bisibele,bath"),
-            make_food("Idli Vada", "ಇಡ್ಲಿ ವಡೆ", "South Indian breakfast.", "idli,vada"),
-            make_food("Holige", "ಹೋಳಿಗೆ", "Traditional sweet.", "holige,obbattu")
+        "ಕನ್ನಡ": "ಪಾವಗಡ",
+        "foods": [
+            ("Ragi Mudde", "ರಾಗಿ ಮುದ್ದೆ", 60),
+            ("Jowar Roti", "ಜೋಳದ ರೊಟ್ಟಿ", 50),
+            ("Benne Dosa", "ಬೆಣ್ಣೆ ದೋಸೆ", 70),
+            ("Idli Vada", "ಇಡ್ಲಿ ವಡೆ", 40),
+            ("Puliyogare", "ಪುಳಿಯೋಗರೆ", 50),
+            ("Curd Rice", "ಮೊಸರನ್ನ", 40)
         ],
         "places": [
-            make_place("Pavagada Fort", "ಪಾವಗಡ ಕೋಟೆ", "Historic fort.", "pavagada,fort"),
-            make_place("Shani Mahatma Temple", "ಶನಿ ಮಹಾತ್ಮ ದೇವಸ್ಥಾನ", "Famous regional temple.", "shani,temple"),
-            make_place("Nidagal Fort", "ನಿಡಗಲ್ ಕೋಟೆ", "Historic hill fort.", "nidagal,fort"),
-            make_place("Madhugiri Fort", "ಮಧುಗಿರಿ ಕೋಟೆ", "Famous hill fort.", "madhugiri,fort"),
-            make_place("Jayamangali Reserve", "ಜಯಮಂಗಲಿ ಮೀಸಲು ಪ್ರದೇಶ", "Natural wildlife area.", "blackbuck,wildlife"),
-            make_place("Nagalamadike Temple", "ನಾಗಲಮಡಿಕೆ ದೇವಸ್ಥಾನ", "Regional temple.", "subramanya,temple")
+            ("Pavagada Fort", "ಪಾವಗಡ ಕೋಟೆ", 2),
+            ("Shani Temple", "ಶನಿ ದೇವಸ್ಥಾನ", 3),
+            ("Madhugiri Fort", "ಮಧುಗಿರಿ ಕೋಟೆ", 35),
+            ("Penukonda Fort", "ಪೆನುಕೊಂಡ ಕೋಟೆ", 45),
+            ("Jayamangali Blackbuck Reserve", "ಜಯಮಂಗಲಿ ಕೃಷ್ಣಮೃಗ ಅಭಯಾರಣ್ಯ", 35),
+            ("Yoganarasimha Temple", "ಯೋಗನರಸಿಂಹ ದೇವಸ್ಥಾನ", 12)
         ]
     },
 
     "Shivamogga": {
-        "food": [
-            make_food("Akki Rotti", "ಅಕ್ಕಿ ರೊಟ್ಟಿ", "Traditional rice flatbread.", "akki,roti"),
-            make_food("Patrode", "ಪತ್ರೊಡೆ", "Traditional colocasia leaf dish.", "patrode"),
-            make_food("Kadubu", "ಕಡುಬು", "Traditional steamed food.", "kadubu"),
-            make_food("Neer Dosa", "ನೀರು ದೋಸೆ", "Soft thin rice dosa.", "neer,dosa"),
-            make_food("Appe Midi Pickle", "ಅಪ್ಪೆ ಮಿಡಿ ಉಪ್ಪಿನಕಾಯಿ", "Traditional mango pickle.", "mango,pickle"),
-            make_food("Malnad Thambli", "ಮಲೆನಾಡು ತಂಬುಳಿ", "Traditional yogurt dish.", "thambli,food")
+        "ಕನ್ನಡ": "ಶಿವಮೊಗ್ಗ",
+        "foods": [
+            ("Neer Dosa", "ನೀರ್ ದೋಸೆ", 60),
+            ("Akki Rotti", "ಅಕ್ಕಿ ರೊಟ್ಟಿ", 70),
+            ("Kane Fish Fry", "ಕಾಣೆ ಮೀನು ಫ್ರೈ", 220),
+            ("Mangalore Buns", "ಮಂಗಳೂರು ಬನ್ಸ್", 50),
+            ("Pathrode", "ಪತ್ರೊಡೆ", 80),
+            ("Kadubu", "ಕಡುಬು", 60)
         ],
         "places": [
-            make_place("Jog Falls", "ಜೋಗ ಜಲಪಾತ", "Famous Karnataka waterfall.", "jog,falls"),
-            make_place("Sakrebailu Elephant Camp", "ಸಕ್ರೆಬೈಲು ಆನೆ ಶಿಬಿರ", "Elephant camp.", "sakrebailu,elephant"),
-            make_place("Gajanur Dam", "ಗಾಜನೂರು ಅಣೆಕಟ್ಟು", "Scenic dam.", "gajanur,dam"),
-            make_place("Shivappa Nayaka Palace", "ಶಿವಪ್ಪ ನಾಯಕ ಅರಮನೆ", "Historic palace and museum.", "shivappa,nayaka,palace"),
-            make_place("Kundadri Hills", "ಕುಂದಾದ್ರಿ ಬೆಟ್ಟ", "Beautiful hill destination.", "kundadri,hills"),
-            make_place("Agumbe", "ಆಗುಂಬೆ", "Rainforest and sunset destination.", "agumbe,western,ghats")
+            ("Jog Falls", "ಜೋಗ ಜಲಪಾತ", 100),
+            ("Sakrebailu Elephant Camp", "ಸಕ್ರೆಬೈಲು ಆನೆ ಶಿಬಿರ", 14),
+            ("Gajanur Dam", "ಗಾಜನೂರು ಅಣೆಕಟ್ಟು", 12),
+            ("Kavaledurga Fort", "ಕವಲೇದುರ್ಗ ಕೋಟೆ", 80),
+            ("Tyavarekoppa Lion Safari", "ತ್ಯಾವರೆಕೊಪ್ಪ ಸಿಂಹ ಸಫಾರಿ", 10),
+            ("Kodachadri Hills", "ಕೊಡಚಾದ್ರಿ ಬೆಟ್ಟ", 115)
         ]
     }
 }
 
 # ==========================================
-# ROOM DATABASE
+# ROOM DATA
 # ==========================================
 
 ROOMS = [
     {
+        "name": "Standard Room",
+        "kn": "ಸಾಮಾನ್ಯ ಕೊಠಡಿ",
+        "price": 1000,
+        "desc": "A simple and comfortable room.",
+        "desc_kn": "ಸರಳ ಮತ್ತು ಆರಾಮದಾಯಕ ಕೊಠಡಿ."
+    },
+    {
         "name": "Deluxe Room",
-        "kn": "ಡಿಲಕ್ಸ್ ಕೊಠಡಿ",
-        "description": "Comfortable room with modern facilities.",
-        "price": "₹1,500 / night",
-        "image": "https://loremflickr.com/900/600/hotel,bedroom"
-    },
-    {
-        "name": "Mountain View Room",
-        "kn": "ಪರ್ವತ ನೋಟದ ಕೊಠಡಿ",
-        "description": "Enjoy a peaceful mountain view.",
-        "price": "₹2,000 / night",
-        "image": "https://loremflickr.com/900/600/mountain,hotel,room"
-    },
-    {
-        "name": "Luxury Suite",
-        "kn": "ಐಷಾರಾಮಿ ಸೂಟ್",
-        "description": "Spacious and elegant accommodation.",
-        "price": "₹3,000 / night",
-        "image": "https://loremflickr.com/900/600/luxury,hotel,bedroom"
-    },
-    {
-        "name": "Nature Cottage",
-        "kn": "ಪ್ರಕೃತಿ ಕಾಟೇಜ್",
-        "description": "Peaceful cottage surrounded by nature.",
-        "price": "₹2,500 / night",
-        "image": "https://loremflickr.com/900/600/wooden,cottage"
+        "kn": "ಡೆಲಕ್ಸ್ ಕೊಠಡಿ",
+        "price": 1800,
+        "desc": "Spacious room with comfortable facilities.",
+        "desc_kn": "ಆರಾಮದಾಯಕ ಸೌಲಭ್ಯಗಳಿರುವ ವಿಶಾಲ ಕೊಠಡಿ."
     },
     {
         "name": "Family Room",
         "kn": "ಕುಟುಂಬ ಕೊಠಡಿ",
-        "description": "Comfortable accommodation for families.",
-        "price": "₹2,800 / night",
-        "image": "https://loremflickr.com/900/600/family,hotel,room"
+        "price": 2500,
+        "desc": "A room suitable for families.",
+        "desc_kn": "ಕುಟುಂಬಗಳಿಗೆ ಸೂಕ್ತವಾದ ಕೊಠಡಿ."
     },
     {
-        "name": "Garden View Room",
-        "kn": "ಉದ್ಯಾನ ನೋಟದ ಕೊಠಡಿ",
-        "description": "Relax with a beautiful garden view.",
-        "price": "₹1,800 / night",
-        "image": "https://loremflickr.com/900/600/garden,hotel,room"
+        "name": "Premium Room",
+        "kn": "ಪ್ರೀಮಿಯಂ ಕೊಠಡಿ",
+        "price": 3200,
+        "desc": "A premium stay experience.",
+        "desc_kn": "ವಿಶೇಷ ಆರಾಮದಾಯಕ ವಾಸ್ತವ್ಯ."
     }
 ]
 
@@ -276,280 +279,352 @@ ROOMS = [
 # SESSION STATE
 # ==========================================
 
-defaults = {
-    "language": "English",
-    "page": "home",
-    "city": "Bengaluru",
-    "food": None,
-    "room": None,
-    "place": None,
-    "detect": False
-}
+if "page" not in st.session_state:
+    st.session_state.page = "Home"
 
-for key, value in defaults.items():
-    if key not in st.session_state:
-        st.session_state[key] = value
+if "selected_foods" not in st.session_state:
+    st.session_state.selected_foods = {}
 
-language = st.session_state.language
-t = LANG[language]
+if "selected_room" not in st.session_state:
+    st.session_state.selected_room = None
 
-
-def display_name(item):
-    return item["kn"] if language == "Kannada" else item["name"]
-
-
-def go_home():
-    st.session_state.page = "home"
-    st.rerun()
-
-
-def show_back():
-    if st.button(t["back"], key="back"):
-        go_home()
-
-
-# ==========================================
-# APP DESIGN
-# ==========================================
-
-st.markdown("""
-<style>
-.stApp {
-    background-color: #f7f8f2;
-}
-.main-title {
-    text-align: center;
-    color: #24583b;
-    font-size: 43px;
-    font-weight: bold;
-}
-.subtitle {
-    text-align: center;
-    color: #687b68;
-    font-size: 18px;
-}
-h1, h2, h3 {
-    color: #285b40;
-}
-div.stButton > button {
-    background-color: #286044;
-    color: white;
-    border-radius: 10px;
-    border: none;
-    min-height: 42px;
-    width: 100%;
-}
-div.stButton > button:hover {
-    background-color: #17452c;
-    color: white;
-}
-</style>
-""", unsafe_allow_html=True)
-
-# ==========================================
-# HEADER
-# ==========================================
-
-st.markdown(
-    '<p class="main-title">🏡 Our Staycation</p>',
-    unsafe_allow_html=True
-)
-
-st.markdown(
-    f'<p class="subtitle">{t["tagline"]}</p>',
-    unsafe_allow_html=True
-)
+if "city" not in st.session_state:
+    st.session_state.city = "Bengaluru"
 
 # ==========================================
 # LANGUAGE SELECTION
 # ==========================================
 
-st.markdown("### 🌐 " + t["language"])
+st.title("🏡 OUR STAYCATION")
 
-new_language = st.radio(
-    "Language",
-    ["English", "Kannada"],
-    index=0 if language == "English" else 1,
-    horizontal=True,
-    label_visibility="collapsed"
+language = st.radio(
+    "Choose Your Language / ಭಾಷೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+    ["English", "ಕನ್ನಡ"],
+    horizontal=True
 )
 
-if new_language != language:
-    st.session_state.language = new_language
-    st.rerun()
-
-language = st.session_state.language
-t = LANG[language]
+T = LANG[language]
+kn = language == "ಕನ್ನಡ"
 
 st.divider()
+
+# ==========================================
+# LOCATION DETECTION
+# ==========================================
+
+def detect_city():
+    try:
+        location = streamlit_geolocation()
+
+        if location and location.get("latitude") is not None:
+            lat = location["latitude"]
+            lon = location["longitude"]
+
+            geolocator = Nominatim(
+                user_agent="our_staycation_app"
+            )
+
+            address = geolocator.reverse(
+                (lat, lon),
+                language="en",
+                timeout=8
+            )
+
+            if address:
+                address_data = address.raw.get("address", {})
+                city_text = " ".join([
+                    str(address_data.get("city", "")),
+                    str(address_data.get("town", "")),
+                    str(address_data.get("village", "")),
+                    str(address_data.get("county", "")),
+                    str(address_data.get("state_district", ""))
+                ]).lower()
+
+                aliases = {
+                    "Bengaluru": ["bengaluru", "bangalore"],
+                    "Mysuru": ["mysuru", "mysore"],
+                    "Madikeri": ["madikeri", "coorg"],
+                    "Ramanagara": ["ramanagara", "ramanagaram"],
+                    "Pavagada": ["pavagada"],
+                    "Shivamogga": ["shivamogga", "shimoga"]
+                }
+
+                for city, names in aliases.items():
+                    if any(name in city_text for name in names):
+                        return city
+
+    except Exception:
+        return None
+
+    return None
+
+# ==========================================
+# HEADER
+# ==========================================
+
+st.header(T["welcome"])
+st.write(T["subtitle"])
+
+if st.button("📍 " + T["location"]):
+    detected = detect_city()
+
+    if detected:
+        st.session_state.city = detected
+        st.success(
+            T["detected"] + ": " +
+            (DATA[detected]["ಕನ್ನಡ"] if kn else detected)
+        )
+    else:
+        st.warning(T["no_location"])
+
+city_options = list(DATA.keys())
+
+selected_city = st.selectbox(
+    T["city"],
+    city_options,
+    index=city_options.index(st.session_state.city),
+    format_func=lambda x: DATA[x]["ಕನ್ನಡ"] if kn else x
+)
+
+st.session_state.city = selected_city
+city_data = DATA[selected_city]
+display_city = city_data["ಕನ್ನಡ"] if kn else selected_city
+
+st.markdown(f"## 📍 {display_city}")
+
+st.divider()
+
+# ==========================================
+# MAIN NAVIGATION
+# ==========================================
+
+st.subheader(T["menu"])
+
+col1, col2, col3, col4 = st.columns(4)
+
+with col1:
+    if st.button("🏠 " + T["home"], use_container_width=True):
+        st.session_state.page = "Home"
+
+with col2:
+    if st.button("🍛 " + T["food"], use_container_width=True):
+        st.session_state.page = "Food"
+
+with col3:
+    if st.button("🌄 " + T["places"], use_container_width=True):
+        st.session_state.page = "Places"
+
+with col4:
+    if st.button("🛏️ " + T["rooms"], use_container_width=True):
+        st.session_state.page = "Rooms"
+
+st.divider()
+
+# ==========================================
+# FOOD PAGE
+# ==========================================
+
+if st.session_state.page == "Food":
+
+    st.header("🍛 " + T["food_heading"])
+
+    st.write(display_city)
+
+    for i, item in enumerate(city_data["foods"]):
+
+        name = item[1] if kn else item[0]
+        price = item[2]
+
+        with st.container(border=True):
+            col1, col2 = st.columns([1, 2])
+
+            with col1:
+                st.image(
+                    FOOD_IMAGES[i % len(FOOD_IMAGES)],
+                    use_container_width=True
+                )
+
+            with col2:
+                st.subheader(name)
+                st.write(f"💰 {T['price']}: ₹{price} / plate")
+
+                quantity = st.number_input(
+                    T["quantity"],
+                    min_value=0,
+                    max_value=20,
+                    value=st.session_state.selected_foods.get(
+                        item[0], 0
+                    ),
+                    key=f"food_{selected_city}_{i}"
+                )
+
+                st.session_state.selected_foods[item[0]] = quantity
+
+    food_total = sum(
+        item[2] * st.session_state.selected_foods.get(item[0], 0)
+        for item in city_data["foods"]
+    )
+
+    st.divider()
+    st.subheader(T["food_cart"])
+    st.metric(T["total"], f"₹{food_total}")
+
+# ==========================================
+# NEARBY PLACES PAGE
+# ==========================================
+
+elif st.session_state.page == "Places":
+
+    st.header("🌄 " + T["place_heading"])
+
+    st.write(
+        "📍 " + display_city +
+        " | " + T["about"]
+    )
+
+    for i, place in enumerate(city_data["places"]):
+
+        name = place[1] if kn else place[0]
+        distance = place[2]
+
+        with st.container(border=True):
+
+            col1, col2 = st.columns([1, 2])
+
+            with col1:
+                st.image(
+                    PLACE_IMAGES[i % len(PLACE_IMAGES)],
+                    use_container_width=True
+                )
+
+            with col2:
+                st.subheader(name)
+
+                st.write(
+                    f"📏 {T['distance']}: **Approximately {distance} km**"
+                )
+
+                st.caption(
+                    "Estimated distance from " + selected_city +
+                    " city centre. Actual road distance may vary."
+                )
+
+                map_url = (
+                    "https://www.google.com/maps/search/?api=1&query="
+                    + quote(place[0] + ", " + selected_city + ", Karnataka")
+                )
+
+                st.link_button(
+                    "📍 " + T["map"],
+                    map_url,
+                    use_container_width=True
+                )
+
+# ==========================================
+# ROOMS PAGE
+# ==========================================
+
+elif st.session_state.page == "Rooms":
+
+    st.header("🛏️ " + T["room_heading"])
+
+    for i, room in enumerate(ROOMS):
+
+        name = room["kn"] if kn else room["name"]
+        description = room["desc_kn"] if kn else room["desc"]
+
+        with st.container(border=True):
+
+            col1, col2 = st.columns([1, 2])
+
+            with col1:
+                st.image(
+                    ROOM_IMAGES[i],
+                    use_container_width=True
+                )
+
+            with col2:
+                st.subheader(name)
+                st.write(description)
+                st.write(
+                    f"💰 {T['price']}: **₹{room['price']} / night**"
+                )
+
+                if st.button(
+                    "✅ " + T["select"],
+                    key=f"room_{i}",
+                    use_container_width=True
+                ):
+                    st.session_state.selected_room = room["name"]
+                    st.success(T["selected"] + ": " + name)
+
+    if st.session_state.selected_room:
+
+        selected_room_data = next(
+            r for r in ROOMS
+            if r["name"] == st.session_state.selected_room
+        )
+
+        st.divider()
+        st.subheader(T["room_cart"])
+
+        st.write(
+            selected_room_data["kn"] if kn
+            else selected_room_data["name"]
+        )
+
+        st.metric(
+            T["total"],
+            f"₹{selected_room_data['price']} / night"
+        )
+
+        st.info(T["contact"])
 
 # ==========================================
 # HOME PAGE
 # ==========================================
 
-if st.session_state.page == "home":
+else:
 
-    st.title(t["welcome"])
-    st.write(t["description"])
+    st.header("🏡 " + T["welcome"])
 
-    # LOCATION DETECTION
-
-    st.markdown("## 📍 " + t["location"])
-
-    if st.button(t["detect"], key="detect_location"):
-        st.session_state.detect = True
-
-    if st.session_state.detect:
-
-        st.info(t["permission"])
-
-        try:
-            location_data = streamlit_geolocation()
-
-            if location_data and location_data.get("latitude") is not None:
-
-                geolocator = Nominatim(
-                    user_agent="our_staycation_app"
-                )
-
-                location = geolocator.reverse(
-                    str(location_data["latitude"]) + "," +
-                    str(location_data["longitude"]),
-                    timeout=10
-                )
-
-                if location:
-                    address = location.raw.get("address", {})
-
-                    detected_city = (
-                        address.get("city")
-                        or address.get("town")
-                        or address.get("municipality")
-                        or address.get("county")
-                        or ""
-                    )
-
-                    city_text = detected_city.lower()
-
-                    city_mapping = {
-                        "bengaluru": "Bengaluru",
-                        "bangalore": "Bengaluru",
-                        "mysuru": "Mysuru",
-                        "mysore": "Mysuru",
-                        "madikeri": "Madikeri",
-                        "coorg": "Madikeri",
-                        "ramanagara": "Ramanagara",
-                        "pavagada": "Pavagada",
-                        "shivamogga": "Shivamogga",
-                        "shimoga": "Shivamogga"
-                    }
-
-                    matched_city = None
-
-                    for key, value in city_mapping.items():
-                        if key in city_text:
-                            matched_city = value
-                            break
-
-                    if matched_city:
-                        st.session_state.city = matched_city
-                        st.session_state.detect = False
-                        st.success(t["location_found"] + ": " + matched_city)
-                        st.rerun()
-                    else:
-                        st.warning(t["not_available"])
-                        st.session_state.detect = False
-
-                else:
-                    st.warning(t["location_error"])
-                    st.session_state.detect = False
-
-        except Exception:
-            st.warning(t["location_error"])
-            st.session_state.detect = False
-
-    # CITY SELECTOR
-
-    st.markdown("### 🏙️ " + t["city"])
-
-    cities = list(DATA.keys())
-
-    selected_city = st.selectbox(
-        t["select_city"],
-        cities,
-        index=cities.index(st.session_state.city)
+    st.image(
+        "https://images.unsplash.com/photo-1449158743715-0a90ebb6d2d8",
+        use_container_width=True
     )
 
-    if selected_city != st.session_state.city:
-        st.session_state.city = selected_city
-        st.rerun()
+    st.write(T["subtitle"])
 
-    city = st.session_state.city
+    st.subheader("🍛 " + T["food"])
+    st.write(
+        "Discover traditional and famous foods of " + display_city
+        if not kn else
+        display_city + " ನಗರದ ಪ್ರಸಿದ್ಧ ಆಹಾರಗಳನ್ನು ಅನ್ವೇಷಿಸಿ."
+    )
 
-    st.success("📍 " + city)
+    st.subheader("🌄 " + T["places"])
+    st.write(
+        "Find beautiful tourist attractions and their approximate distances."
+        if not kn else
+        "ಸುಂದರ ಪ್ರವಾಸಿ ಸ್ಥಳಗಳು ಮತ್ತು ಅವುಗಳ ಅಂದಾಜು ದೂರವನ್ನು ತಿಳಿಯಿರಿ."
+    )
 
-    st.divider()
+    st.subheader("🛏️ " + T["rooms"])
+    st.write(
+        "Choose a comfortable room for your stay."
+        if not kn else
+        "ನಿಮ್ಮ ವಾಸ್ತವ್ಯಕ್ಕಾಗಿ ಆರಾಮದಾಯಕ ಕೊಠಡಿಯನ್ನು ಆಯ್ಕೆಮಾಡಿ."
+    )
 
-    # ======================================
-    # FOOD SECTION
-    # ======================================
+# ==========================================
+# FOOTER
+# ==========================================
 
-    st.header("🍽️ " + t["food"])
+st.divider()
 
-    food_items = DATA[city]["food"]
+st.caption(
+    "🏡 OUR STAYCATION | Explore • Taste • Stay"
+)
 
-    cols = st.columns(3)
-
-    for i, item in enumerate(food_items):
-
-        with cols[i % 3]:
-
-            st.image(item["image"], use_container_width=True)
-
-            st.subheader(display_name(item))
-
-            if language == "English":
-                st.caption(item["description"])
-
-            st.write(t["price"] + ": " + item["price"])
-
-            if st.button(
-                t["details"],
-                key="food_" + str(i)
-            ):
-                st.session_state.food = item
-                st.session_state.page = "food_details"
-                st.rerun()
-
-    st.divider()
-
-    # ======================================
-    # PLACES SECTION
-    # ======================================
-
-    st.header("📍 " + t["places"])
-
-    place_items = DATA[city]["places"]
-
-    cols = st.columns(3)
-
-    for i, item in enumerate(place_items):
-
-        with cols[i % 3]:
-
-            st.image(item["image"], use_container_width=True)
-
-            st.subheader(display_name(item))
-
-            if language == "English":
-                st.caption(item["description"])
-
-            if st.button(
-                t["details"],
-                key="place_" + str(i)
-            ):
-                st.session_state.place = item
-                st.session_state.page = "place_details"
-                st.rerun()
-
-    st.divide
+st.caption(T["about"])
+        
