@@ -1,5 +1,7 @@
 
 import streamlit as st
+from streamlit_geolocation import streamlit_geolocation
+from geopy.geocoders import Nominatim
 
 st.set_page_config(
     page_title="Our Staycation",
@@ -7,410 +9,487 @@ st.set_page_config(
     layout="wide"
 )
 
-# ---------------- SESSION STATE ----------------
+# ---------------- LANGUAGE ----------------
 
-if "page" not in st.session_state:
-    st.session_state.page = "Home"
+LANG = {
+    "English": {
+        "tagline": "Discover. Explore. Stay.",
+        "choose": "Choose your language",
+        "location": "Discover your location",
+        "detect": "Detect My Location 📍",
+        "city": "Or select your city",
+        "food": "Famous Food",
+        "places": "Famous Places",
+        "rooms": "Explore Rooms",
+        "select": "Select",
+        "details": "Details",
+        "price": "Price",
+        "selected": "Your selection",
+        "welcome": "Welcome to Our Staycation!",
+        "permission": "Allow location access in your browser.",
+        "notfound": "Location could not be detected. Select your city manually.",
+        "about": "Explore local food, beautiful destinations and comfortable stays.",
+        "back": "Back to Home",
+        "book": "Select this room",
+        "choosefood": "Select this food",
+        "selectedroom": "Selected room",
+        "selectedfood": "Selected food"
+    },
+    "Kannada": {
+        "tagline": "ಅನ್ವೇಷಿಸಿ. ಸುತ್ತಾಡಿ. ತಂಗಿರಿ.",
+        "choose": "ನಿಮ್ಮ ಭಾಷೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+        "location": "ನಿಮ್ಮ ಸ್ಥಳವನ್ನು ತಿಳಿಯಿರಿ",
+        "detect": "ನನ್ನ ಸ್ಥಳ ಪತ್ತೆಹಚ್ಚಿ 📍",
+        "city": "ಅಥವಾ ನಿಮ್ಮ ನಗರವನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+        "food": "ಪ್ರಸಿದ್ಧ ಆಹಾರಗಳು",
+        "places": "ಪ್ರಸಿದ್ಧ ಸ್ಥಳಗಳು",
+        "rooms": "ಕೊಠಡಿಗಳನ್ನು ವೀಕ್ಷಿಸಿ",
+        "select": "ಆಯ್ಕೆಮಾಡಿ",
+        "details": "ವಿವರಗಳು",
+        "price": "ಬೆಲೆ",
+        "selected": "ನಿಮ್ಮ ಆಯ್ಕೆ",
+        "welcome": "Our Staycation ಗೆ ಸ್ವಾಗತ!",
+        "permission": "ನಿಮ್ಮ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಸ್ಥಳ ಅನುಮತಿಯನ್ನು ನೀಡಿ.",
+        "notfound": "ಸ್ಥಳ ಪತ್ತೆಯಾಗಿಲ್ಲ. ದಯವಿಟ್ಟು ನಗರವನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
+        "about": "ಸ್ಥಳೀಯ ಆಹಾರ, ಸುಂದರ ಪ್ರವಾಸಿ ತಾಣಗಳು ಮತ್ತು ವಸತಿ ಸೌಲಭ್ಯಗಳನ್ನು ಅನ್ವೇಷಿಸಿ.",
+        "back": "ಮುಖಪುಟಕ್ಕೆ ಹಿಂತಿರುಗಿ",
+        "book": "ಈ ಕೊಠಡಿಯನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+        "choosefood": "ಈ ಆಹಾರವನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+        "selectedroom": "ಆಯ್ಕೆ ಮಾಡಿದ ಕೊಠಡಿ",
+        "selectedfood": "ಆಯ್ಕೆ ಮಾಡಿದ ಆಹಾರ"
+    }
+}
 
-if "chosen_room" not in st.session_state:
-    st.session_state.chosen_room = ""
+# ---------------- DESTINATION DATA ----------------
 
-def go_to(page):
-    st.session_state.page = page
-
-
-# ---------------- WEBSITE DATA ----------------
-
-rooms = {
-    "Standard Room": {
-        "price": 1500,
-        "description": "Comfortable room for a relaxing stay.",
-        "photos": [
-            "https://images.unsplash.com/photo-1611892440504-42a792e24d32",
-            "https://images.unsplash.com/photo-1616594039964-ae9021a400a0",
-            "https://images.unsplash.com/photo-1590490360182-c33d57733427"
+DATA = {
+    "Bengaluru": {
+        "food": [
+            {
+                "name": "Masala Dosa",
+                "kn": "ಮಸಾಲೆ ದೋಸೆ",
+                "price": "₹80",
+                "image": "https://images.unsplash.com/photo-1668236543090-82eba5ee5976?w=700",
+                "description": "A famous South Indian crispy dosa."
+            },
+            {
+                "name": "Idli Vada",
+                "kn": "ಇಡ್ಲಿ ವಡೆ",
+                "price": "₹60",
+                "image": "https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=700",
+                "description": "Soft idlis served with vada and chutney."
+            }
+        ],
+        "places": [
+            {
+                "name": "Lalbagh Botanical Garden",
+                "kn": "ಲಾಲ್‌ಬಾಗ್ ಸಸ್ಯೋದ್ಯಾನ",
+                "image": "https://images.unsplash.com/photo-1590050752117-23a9d7fc6a7b?w=700",
+                "description": "A beautiful botanical garden."
+            },
+            {
+                "name": "Bangalore Palace",
+                "kn": "ಬೆಂಗಳೂರು ಅರಮನೆ",
+                "image": "https://images.unsplash.com/photo-1590766940554-634a7ed414e1?w=700",
+                "description": "A famous historic palace."
+            }
         ]
     },
-    "Deluxe Room": {
-        "price": 2500,
-        "description": "Spacious room with beautiful interiors.",
-        "photos": [
-            "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace",
-            "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6",
-            "https://images.unsplash.com/photo-1564078516393-cf04bd966897"
+
+    "Mysuru": {
+        "food": [
+            {
+                "name": "Mysore Masala Dosa",
+                "kn": "ಮೈಸೂರು ಮಸಾಲೆ ದೋಸೆ",
+                "price": "₹90",
+                "image": "https://images.unsplash.com/photo-1668236543090-82eba5ee5976?w=700",
+                "description": "A popular Mysuru-style dosa."
+            },
+            {
+                "name": "Mysore Pak",
+                "kn": "ಮೈಸೂರು ಪಾಕ್",
+                "price": "₹100",
+                "image": "https://images.unsplash.com/photo-1605197161470-5d6b1e4f1c49?w=700",
+                "description": "A traditional Mysuru sweet."
+            }
+        ],
+        "places": [
+            {
+                "name": "Mysore Palace",
+                "kn": "ಮೈಸೂರು ಅರಮನೆ",
+                "image": "https://images.unsplash.com/photo-1600112356915-089abb8fc71a?w=700",
+                "description": "The beautiful royal palace of Mysuru."
+            },
+            {
+                "name": "Chamundi Hills",
+                "kn": "ಚಾಮುಂಡಿ ಬೆಟ್ಟ",
+                "image": "https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?w=700",
+                "description": "A scenic hill destination."
+            }
         ]
     },
-    "Family Room": {
-        "price": 3000,
-        "description": "Comfortable accommodation for families.",
-        "photos": [
-            "https://images.unsplash.com/photo-1590490360182-c33d57733427",
-            "https://images.unsplash.com/photo-1566665797739-1674de7a421a",
-            "https://images.unsplash.com/photo-1611892440504-42a792e24d32"
-        ]
-    },
-    "Luxury Room": {
-        "price": 4000,
-        "description": "Premium room for a special experience.",
-        "photos": [
-            "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace",
-            "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6",
-            "https://images.unsplash.com/photo-1616594039964-ae9021a400a0"
+
+    "Madikeri": {
+        "food": [
+            {
+                "name": "Coorg Pandi Curry",
+                "kn": "ಕೊಡಗಿನ ಪಾಂಡಿ ಕರಿ",
+                "price": "₹250",
+                "image": "https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?w=700",
+                "description": "A traditional Coorg speciality."
+            },
+            {
+                "name": "Akki Rotti",
+                "kn": "ಅಕ್ಕಿ ರೊಟ್ಟಿ",
+                "price": "₹70",
+                "image": "https://images.unsplash.com/photo-1626777552726-4a6b54c97e46?w=700",
+                "description": "Traditional rice-based flatbread."
+            }
+        ],
+        "places": [
+            {
+                "name": "Abbey Falls",
+                "kn": "ಅಬ್ಬೆ ಜಲಪಾತ",
+                "image": "https://images.unsplash.com/photo-1432405972618-c60b0225b8f9?w=700",
+                "description": "A beautiful waterfall surrounded by greenery."
+            },
+            {
+                "name": "Raja's Seat",
+                "kn": "ರಾಜಾಸೀಟ್",
+                "image": "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=700",
+                "description": "A scenic viewpoint."
+            }
         ]
     }
 }
 
-foods = {
-    "Idli and Sambar": {
-        "price": 60,
-        "photo": "https://images.unsplash.com/photo-1589301760014-d929f3979dbc",
-        "description": "Soft idlis served with delicious sambar."
+ROOMS = [
+    {
+        "name": "Deluxe Room",
+        "kn": "ಡಿಲಕ್ಸ್ ಕೊಠಡಿ",
+        "price": "₹1,500 / night",
+        "image": "https://images.unsplash.com/photo-1611892440504-42a792e24d32?w=900",
+        "description": "A comfortable room with modern facilities."
     },
-    "Masala Dosa": {
-        "price": 80,
-        "photo": "https://images.unsplash.com/photo-1668236543090-82eba5ee5976",
-        "description": "Crispy dosa with potato masala."
+    {
+        "name": "Mountain View Room",
+        "kn": "ಪರ್ವತ ನೋಟದ ಕೊಠಡಿ",
+        "price": "₹2,000 / night",
+        "image": "https://images.unsplash.com/photo-1510798831971-661eb04b3739?w=900",
+        "description": "Enjoy a peaceful mountain view."
     },
-    "Veg Meals": {
-        "price": 120,
-        "photo": "https://images.unsplash.com/photo-1546833999-b9f581a1996d",
-        "description": "Traditional Indian vegetarian meals."
+    {
+        "name": "Luxury Suite",
+        "kn": "ಐಷಾರಾಮಿ ಸೂಟ್",
+        "price": "₹3,000 / night",
+        "image": "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=900",
+        "description": "A spacious and elegant stay."
     },
-    "Paneer Curry": {
-        "price": 150,
-        "photo": "https://images.unsplash.com/photo-1631452180519-c014fe946bc7",
-        "description": "Delicious homemade paneer curry."
-    },
-    "Biriyani": {
-        "price": 180,
-        "photo": "https://images.unsplash.com/photo-1563379091339-03246963d96c",
-        "description": "Flavourful and delicious biriyani."
-    },
-    "Poori": {
-        "price": 70,
-        "photo": "https://images.unsplash.com/photo-1601050690597-df0568f70950",
-        "description": "Poori served with potato curry."
+    {
+        "name": "Nature Cottage",
+        "kn": "ಪ್ರಕೃತಿ ಕಾಟೇಜ್",
+        "price": "₹2,500 / night",
+        "image": "https://images.unsplash.com/photo-1449158743715-0a90ebb6d2d8?w=900",
+        "description": "A peaceful cottage surrounded by nature."
     }
-}
-
-
-# ---------------- SIDEBAR NAVIGATION ----------------
-
-st.sidebar.title("🏡 OUR STAYCATION")
-st.sidebar.write("Stay • Explore • Taste")
-
-pages = [
-    "Home",
-    "Homestay Rooms",
-    "Food Menu",
-    "Nearby Places",
-    "Book Your Stay",
-    "Contact Us"
 ]
 
-selected_page = st.sidebar.radio(
-    "Explore Pages",
-    pages,
-    index=pages.index(st.session_state.page)
-)
+# ---------------- SESSION STATE ----------------
 
-st.session_state.page = selected_page
+if "language" not in st.session_state:
+    st.session_state.language = "English"
 
+if "page" not in st.session_state:
+    st.session_state.page = "home"
 
-# ---------------- HOME PAGE ----------------
+if "city" not in st.session_state:
+    st.session_state.city = "Bengaluru"
 
-if st.session_state.page == "Home":
+if "room" not in st.session_state:
+    st.session_state.room = None
 
-    st.title("🏡 OUR STAYCATION")
-    st.subheader("Stay • Explore • Taste")
+if "food" not in st.session_state:
+    st.session_state.food = None
 
-    st.write(
-        "Welcome to Our Staycation! "
-        "Discover beautiful homestays, "
-        "delicious food and amazing places."
-    )
+if "place" not in st.session_state:
+    st.session_state.place = None
 
-    st.image(
-        "https://images.unsplash.com/photo-1449158743715-0a90ebb6d2d8",
-        caption="Welcome to Our Staycation",
-        use_container_width=True
-    )
+language = st.session_state.language
+t = LANG[language]
+city = st.session_state.city
 
-    st.divider()
-    st.header("Explore Our Services")
+def item_name(item):
+    return item["kn"] if language == "Kannada" else item["name"]
 
-    col1, col2 = st.columns(2)
-
-    with col1:
-        st.image(
-            rooms["Standard Room"]["photos"][0],
-            use_container_width=True
-        )
-        st.subheader("🏠 Homestay Rooms")
-        st.write("Find your perfect room.")
-        if st.button("Explore Rooms", use_container_width=True):
-            go_to("Homestay Rooms")
-            st.rerun()
-
-    with col2:
-        st.image(
-            foods["Masala Dosa"]["photo"],
-            use_container_width=True
-        )
-        st.subheader("🍽️ Food Menu")
-        st.write("Discover delicious food.")
-        if st.button("Explore Food", use_container_width=True):
-            go_to("Food Menu")
-            st.rerun()
-
-    col3, col4 = st.columns(2)
-
-    with col3:
-        st.image(
-            "https://images.unsplash.com/photo-1470770841072-f978cf4d019e",
-            use_container_width=True
-        )
-        st.subheader("📍 Nearby Places")
-        if st.button("Explore Places", use_container_width=True):
-            go_to("Nearby Places")
-            st.rerun()
-
-    with col4:
-        st.image(
-            "https://images.unsplash.com/photo-1566073771259-6a8506099945",
-            use_container_width=True
-        )
-        st.subheader("📅 Book Your Stay")
-        if st.button("Book Now", use_container_width=True):
-            go_to("Book Your Stay")
-            st.rerun()
-
-
-# ---------------- ROOMS PAGE ----------------
-
-elif st.session_state.page == "Homestay Rooms":
-
-    st.title("🏠 Our Homestay Rooms")
-    st.write("Explore our rooms and choose your favourite.")
-
-    selected_room = st.selectbox(
-        "Select your room",
-        list(rooms.keys())
-    )
-
-    room = rooms[selected_room]
-
-    st.header("🛏️ " + selected_room)
-    st.write(room["description"])
-
-    st.subheader("Room Photo Gallery")
-
-    for photo in room["photos"]:
-        st.image(photo, use_container_width=True)
-
-    st.subheader("Room Pricing")
-    st.write(f"₹{room['price']} per night")
-
-    nights = st.number_input(
-        "Number of nights",
-        min_value=1,
-        max_value=30,
-        value=1,
-        key="room_nights"
-    )
-
-    total_room = room["price"] * nights
-
-    st.success(f"Estimated Room Cost: ₹{total_room}")
-
-    if st.button("Select This Room"):
-        st.session_state.chosen_room = selected_room
-        st.success(f"You selected {selected_room}!")
-
-    if st.button("Proceed to Booking"):
-        st.session_state.chosen_room = selected_room
-        go_to("Book Your Stay")
+def show_back():
+    if st.button("⬅ " + t["back"]):
+        st.session_state.page = "home"
         st.rerun()
 
+# ---------------- HEADER ----------------
 
-# ---------------- FOOD PAGE ----------------
+st.markdown("""
+<style>
+.stApp {
+    background-color: #f7f8f2;
+}
+.main-title {
+    color: #23543b;
+    text-align: center;
+    font-size: 43px;
+    font-weight: bold;
+}
+.subtitle {
+    text-align: center;
+    color: #647568;
+    font-size: 17px;
+}
+div.stButton > button {
+    border-radius: 10px;
+    background-color: #286044;
+    color: white;
+    min-height: 42px;
+}
+</style>
+""", unsafe_allow_html=True)
 
-elif st.session_state.page == "Food Menu":
+st.markdown('<p class="main-title">🏡 Our Staycation</p>',
+            unsafe_allow_html=True)
+st.markdown(
+    f'<p class="subtitle">{t["tagline"]}</p>',
+    unsafe_allow_html=True
+)
 
-    st.title("🍽️ Our Food Menu")
-    st.write("Explore our delicious homemade food.")
+# ---------------- LANGUAGE SELECTOR ----------------
 
-    st.info("Select the food items you want to order.")
+st.markdown("### 🌐 " + t["choose"])
 
-    selected_foods = []
+selected_language = st.radio(
+    "Language",
+    ["English", "Kannada"],
+    horizontal=True,
+    index=0 if language == "English" else 1,
+    label_visibility="collapsed"
+)
 
-    for name, details in foods.items():
+if selected_language != language:
+    st.session_state.language = selected_language
+    st.rerun()
 
-        st.divider()
-
-        col1, col2 = st.columns([1, 1])
-
-        with col1:
-            st.image(
-                details["photo"],
-                use_container_width=True
-            )
-
-        with col2:
-            st.subheader(name)
-            st.write(details["description"])
-            st.write(f"Price: ₹{details['price']}")
-
-            chosen = st.checkbox(
-                "Select " + name,
-                key="food_" + name
-            )
-
-            if chosen:
-                selected_foods.append(name)
-
-                quantity = st.number_input(
-                    "Quantity",
-                    min_value=1,
-                    max_value=20,
-                    value=1,
-                    key="quantity_" + name
-                )
-
-    total_food = sum(
-        foods[name]["price"] *
-        st.session_state["quantity_" + name]
-        for name in selected_foods
-    )
-
-    st.divider()
-    st.header("🛒 Your Food Order")
-
-    if selected_foods:
-
-        for name in selected_foods:
-            quantity = st.session_state["quantity_" + name]
-            price = foods[name]["price"] * quantity
-
-            st.write(
-                f"✅ {name} × {quantity} = ₹{price}"
-            )
-
-        st.success(f"Total Food Bill: ₹{total_food}")
-
-        if st.button("Confirm Food Selection"):
-            st.success("Your food selection is ready!")
-
-    else:
-        st.write("No food items selected yet.")
-
-# ---------------- NEARBY PLACES PAGE ----------------
-
-elif st.session_state.page == "Nearby Places":
-
-    st.title("📍 Nearby Tourist Places")
-    st.write("Discover beautiful destinations around us.")
-
-    places = [
-        (
-            "Nature and Waterfalls",
-            "https://images.unsplash.com/photo-1432405972618-c60b0225b8f9",
-            "Explore beautiful waterfalls and nature."
-        ),
-        (
-            "Hills and Viewpoints",
-            "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b",
-            "Enjoy peaceful mountain views."
-        ),
-        (
-            "Beautiful Lakes",
-            "https://images.unsplash.com/photo-1470770841072-f978cf4d019e",
-            "Relax near beautiful lakes."
-        )
-    ]
-
-    for name, photo, description in places:
-        st.image(photo, use_container_width=True)
-        st.subheader(name)
-        st.write(description)
-        st.divider()
-
-
-# ---------------- BOOKING PAGE ----------------
-
-elif st.session_state.page == "Book Your Stay":
-
-    st.title("📅 Book Your Stay")
-    st.write("Plan your comfortable stay with us.")
-
-    with st.form("booking_form"):
-
-        name = st.text_input("Guest Name")
-        phone = st.text_input("Phone Number")
-
-        selected = st.selectbox(
-            "Choose Room",
-            list(rooms.keys()),
-            index=(
-                list(rooms.keys()).index(
-                    st.session_state.chosen_room
-                )
-                if st.session_state.chosen_room in rooms
-                else 0
-            )
-        )
-
-        checkin = st.date_input("Check-in Date")
-        checkout = st.date_input("Check-out Date")
-
-        guests = st.number_input(
-            "Number of Guests",
-            min_value=1,
-            max_value=20,
-            value=1
-        )
-
-        submitted = st.form_submit_button("Submit Booking Request")
-
-        if submitted:
-
-            if not name.strip() or not phone.strip():
-                st.error("Please enter your name and phone number.")
-
-            elif checkout <= checkin:
-                st.error("Check-out must be after check-in.")
-
-            else:
-                st.success("Booking request details submitted!")
-                st.write("Guest:", name)
-                st.write("Phone:", phone)
-                st.write("Room:", selected)
-                st.write("Guests:", guests)
-                st.write("Check-in:", checkin)
-                st.write("Check-out:", checkout)
-
-
-# ---------------- CONTACT PAGE ----------------
-
-elif st.session_state.page == "Contact Us":
-
-    st.title("📞 Contact Us")
-
-    st.write("We would love to hear from you!")
-
-    st.text_input("Your Name")
-    st.text_input("Your Email")
-    st.text_area("Your Message")
-
-    if st.button("Send Message"):
-        st.success("Thank you for contacting Our Staycation!")
-
-
-# ---------------- FOOTER ----------------
+language = st.session_state.language
+t = LANG[language]
 
 st.divider()
 
-st.caption(
-    "© 2026 Our Staycation | "
-    "Your Home Away From Home ❤️"
+# ---------------- HOME PAGE ----------------
+
+if st.session_state.page == "home":
+
+    st.markdown("## " + t["welcome"])
+    st.write(t["about"])
+
+    st.markdown("### 📍 " + t["location"])
+
+    if st.button(t["detect"]):
+        st.session_state.detect_location = True
+
+    if st.session_state.get("detect_location", False):
+        try:
+            location_data = streamlit_geolocation()
+
+            if location_data and location_data.get("latitude"):
+                geolocator = Nominatim(
+                    user_agent="our_staycation_app"
+                )
+                location = geolocator.reverse(
+                    f'{location_data["latitude"]},'
+                    f'{location_data["longitude"]}',
+                    timeout=10
+                )
+
+                if location:
+                    address = location.raw.get("address", {})
+                    detected_city = (
+                        address.get("city")
+                        or address.get("town")
+                        or address.get("municipality")
+                        or address.get("county")
+                    )
+
+                    st.success("Detected location: " + str(detected_city))
+
+                    if detected_city:
+                        city_text = str(detected_city).lower()
+
+                        if "mysore" in city_text or "mysuru" in city_text:
+                            st.session_state.city = "Mysuru"
+                        elif "madikeri" in city_text or "kodagu" in city_text:
+                            st.session_state.city = "Madikeri"
+                        elif "bengaluru" in city_text or "bangalore" in city_text:
+                            st.session_state.city = "Bengaluru"
+                        else:
+                            st.info(
+                                "This city is not yet in our sample database. "
+                                "Please select a supported city below."
+                            )
+                else:
+                    st.warning(t["notfound"])
+
+        except Exception:
+            st.warning(t["notfound"])
+
+    st.markdown("### " + t["city"])
+
+    selected_city = st.selectbox(
+        "City",
+        ["Bengaluru", "Mysuru", "Madikeri"],
+        index=["Bengaluru", "Mysuru", "Madikeri"].index(
+            st.session_state.city
+        )
+    )
+
+    if selected_city != st.session_state.city:
+        st.session_state.city = selected_city
+        st.rerun()
+
+    city = st.session_state.city
+
+    st.info("📍 " + city)
+
+    st.divider()
+
+    # FOOD
+
+    st.markdown("## 🍽️ " + t["food"])
+
+    food_items = DATA[city]["food"]
+    cols = st.columns(2)
+
+    for i, food in enumerate(food_items):
+        with cols[i % 2]:
+            st.image(food["image"], use_container_width=True)
+            st.subheader(item_name(food))
+            st.write(food["description"])
+            st.write(t["price"] + ": " + food["price"])
+
+            if st.button(
+                t["choosefood"],
+                key="food_" + city + str(i)
+            ):
+                st.session_state.food = food
+                st.session_state.page = "food_details"
+                st.rerun()
+
+    st.divider()
+
+    # PLACES
+
+    st.markdown("## 📍 " + t["places"])
+
+    place_items = DATA[city]["places"]
+    cols = st.columns(2)
+
+    for i, place in enumerate(place_items):
+        with cols[i % 2]:
+            st.image(place["image"], use_container_width=True)
+            st.subheader(item_name(place))
+            st.write(place["description"])
+
+            if st.button(
+                t["details"],
+                key="place_" + city + str(i)
+            ):
+                st.session_state.place = place
+                st.session_state.page = "place_details"
+                st.rerun()
+
+    st.divider()
+
+    # ROOMS
+
+    st.markdown("## 🏡 " + t["rooms"])
+
+    cols = st.columns(2)
+
+    for i, room in enumerate(ROOMS):
+        with cols[i % 2]:
+            st.image(room["image"], use_container_width=True)
+            st.subheader(item_name(room))
+            st.write(room["description"])
+            st.write(t["price"] + ": " + room["price"])
+
+            if st.button(
+                t["book"],
+                key="room_" + str(i)
+            ):
+                st.session_state.room = room
+                st.session_state.page = "room_details"
+                st.rerun()
+
+    st.divider()
+
+    st.markdown("### ⭐ " + t["selected"])
+
+    if st.session_state.food:
+        st.write(t["selectedfood"] + ": " +
+                 item_name(st.session_state.food))
+
+    if st.session_state.room:
+        st.write(t["selectedroom"] + ": " +
+                 item_name(st.session_state.room))
+
+
+# ---------------- FOOD DETAILS ----------------
+
+elif st.session_state.page == "food_details":
+
+    show_back()
+
+    food = st.session_state.food
+
+    st.title("🍽️ " + item_name(food))
+    st.image(food["image"], use_container_width=True)
+    st.write(food["description"])
+    st.subheader(t["price"] + ": " + food["price"])
+
+    if st.button(t["choosefood"]):
+        st.success(t["selectedfood"] + ": " + item_name(food))
+
+
+# ---------------- PLACE DETAILS ----------------
+
+elif st.session_state.page == "place_details":
+
+    show_back()
+
+    place = st.session_state.place
+
+    st.title("📍 " + item_name(place))
+    st.image(place["image"], use_container_width=True)
+    st.write(place["description"])
+
+
+# ---------------- ROOM DETAILS ----------------
+
+elif st.session_state.page == "room_details":
+
+    show_back()
+
+    room = st.session_state.room
+
+    st.title("🏡 " + item_name(room))
+    st.image(room["image"], use_container_width=True)
+    st.write(room["description"])
+    st.subheader(t["price"] + ": " + room["price"])
+
+    if st.button(t["book"]):
+        st.success(t["selectedroom"] + ": " + item_name(room))
+
+st.divider()
+
+st.markdown(
+    "<center>🏡 Our Staycation | Discover. Explore. Stay.</center>",
+    unsafe_allow_html=True
 )
+
+    
